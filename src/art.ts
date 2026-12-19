@@ -1,12 +1,15 @@
 import { Pixels } from './pixels'
 import { cut, loadCue, shotAt } from './prologue'
-import { ease } from './timeline'
+import { ease, prologueEnd } from './timeline'
+import { renderChapterTwo } from './chapter-two-art'
 import { dance, riding, skate, sunrise } from './montage'
 import { arena, loadPortal, split } from './places'
 import { approach, crossing, expansion, titleSky } from './space'
 
-export function createRenderer(canvas: HTMLCanvasElement) {
+export function createRenderer(canvas: HTMLCanvasElement,textCanvas:HTMLCanvasElement) {
   const p = new Pixels(canvas)
+  const text=textCanvas.getContext('2d')!
+  text.setTransform(textCanvas.width/480,0,0,textCanvas.height/270,0,0)
   const shade=(amount:number,tone=0)=>p.alpha(amount,()=>p.box(0,0,480,270,tone))
   const worlds={riding,dance,skate,sunrise}
 
@@ -15,6 +18,11 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     const shot=shotAt(t)
     const s=t-cut[shot]
     p.box(0,0,480,270,0)
+    text.clearRect(0,0,480,270)
+    if(t>=prologueEnd+2) {
+      renderChapterTwo(p,text,t-prologueEnd,reduced)
+      return
+    }
 
     switch(shot) {
       case 'dialogue':
@@ -54,6 +62,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
         break
       case 'title':
         titleSky(p,s,m)
+        shade(ease((t-prologueEnd)/2))
         break
     }
     if(t>=cut.blackout-.65&&t<cut.blackout) shade(ease((t-cut.blackout+.65)/.65))

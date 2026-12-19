@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createRenderer } from './art'
 import { Score } from './score'
-import { clamp, duration, ease, Timeline } from './timeline'
+import { clamp, duration, ease, prologueEnd, Timeline } from './timeline'
 import { captions, cut, loadCue, messages, shotAt } from './prologue'
 import { approachCamera } from './space'
+import { ChapterTwo } from './chapter-two-view'
+import { chapterShot } from './chapter-two-art'
 import '@fontsource/pixelify-sans/latin-400.css'
 import '@fontsource/pixelify-sans/latin-700.css'
 import './style.css'
@@ -38,12 +40,12 @@ function App() {
   const clock=useRef(new Timeline()).current
   const audio=useRef(new Score()).current
   const canvas=useRef<HTMLCanvasElement>(null)
+  const textCanvas=useRef<HTMLCanvasElement>(null)
   const shell=useRef<HTMLElement>(null)
   const renderer=useRef<ReturnType<typeof createRenderer>|null>(null)
   const lastInteraction=useRef(-Infinity)
   const dragging=useRef(false)
   const [started,setStarted]=useState(false)
-  const [finished,setFinished]=useState(false)
   const [playing,setPlaying]=useState(false)
   const [t,setTime]=useState(0)
   const [controls,setControls]=useState(false)
@@ -60,7 +62,7 @@ function App() {
   function play() {
     if(clock.time>=duration) clock.seek(0)
     clock.resume()
-    setStarted(true); setFinished(false); setPlaying(true)
+    setStarted(true); setPlaying(true)
     sync()
   }
   function pause() {
@@ -78,10 +80,10 @@ function App() {
   }
   function interact() {
     lastInteraction.current=performance.now()
-    if(started&&!finished) setControls(true)
+    if(started) setControls(true)
   }
   useEffect(()=>{
-    renderer.current=createRenderer(canvas.current!)
+    renderer.current=createRenderer(canvas.current!,textCanvas.current!)
     let frame=0
     let previous=-1
     function render() {
@@ -105,7 +107,8 @@ function App() {
   },[])
   useEffect(()=>{ audio.volume(muted?0:volume) },[audio,volume,muted])
 
-  const title=t>=cut.title
+  const title=t>=cut.title&&t<prologueEnd+2
+  const chapterTime=t-prologueEnd
   const shot=shotAt(t)
   const caption=captions.find(cue=>t>=cue.start&&t<cue.end)
   const planetCamera=approachCamera(t,Number(!reduced))
@@ -114,14 +117,15 @@ function App() {
   const timeLabel=(value:number)=>Math.floor(value/60)+':'+String(Math.floor(value%60)).padStart(2,'0')
   return <main ref={shell} aria-label="Private screening" onPointerMove={interact} onPointerDown={interact} onKeyDown={event=>{
     if(event.key==='Tab') interact()
-    if(event.code==='Space'&&event.target===event.currentTarget&&started&&!finished) {
+    if(event.code==='Space'&&event.target===event.currentTarget&&started) {
       event.preventDefault(); interact(); playing?pause():play()
     }
   }} tabIndex={-1}>
-    <div className={'stage '+(finished?'ended':'')} data-time={t.toFixed(3)} data-shot={shot}>
+    <div className="stage" data-time={t.toFixed(3)} data-shot={chapterTime>=2?chapterShot(chapterTime):shot}>
       <canvas ref={canvas} width="480" height="270" aria-hidden="true" />
+      <canvas className="film-text-layer" ref={textCanvas} width="1440" height="810" aria-hidden="true" />
       {!started&&<button className="start" aria-label="Play opening" onClick={()=>{play();shell.current?.focus()}}><span aria-hidden="true" /></button>}
-      {started&&!finished&&<>
+      {started&&<>
         <MessageGroup t={t} reduced={reduced} />
         {shot==='lands'&&<span className="sr-only">India and Nepal</span>}
         {shot==='arena'&&<div className="lobby" style={{opacity:ease((t-cut.arena-.35)/.6)*ease((cut.expansion-t)/.4)}}>
@@ -136,23 +140,23 @@ function App() {
             color:goldMix(1-ease((promptAge-.42)/1.35)),
           }}>OR what if</div>
         </div>}
-        {caption&&<div className={'film-caption'+(caption.end===cut.quote?' final-caption':'')} style={{opacity:ease((t-caption.start)/.54)*ease((caption.end-t)/.52)}}>
+        {caption&&<div className="film-caption" style={{opacity:ease((t-caption.start)/.54)*ease((caption.end-t)/.52)}}>
           {caption.text}{caption.emphasis&&<> <strong>{caption.emphasis}</strong></>}
         </div>}
         {loading&&<div className="load-label" style={{
           opacity:ease((t-loadCue.appear)/.44)*ease((loadCue.open-t)/.16),
           transform:reduced?undefined:`scale(${1+.36*ease((t-loadCue.appear)/1.1)})`,
         }}>loading....</div>}
-        {title&&<div className="title">
+        {title&&<div className="title" style={{opacity:1-ease(chapterTime/2)}}>
           <h1 aria-label="In Every Universe"><span style={{opacity:ease((t-cut.title)/.85)}}>IN EVERY</span><span style={{opacity:ease((t-cut.title-.38)/1.12)}}>UNIVERSE</span></h1>
           <p style={{opacity:ease((t-cut.title-1.7)/1.3)}}>Siman &amp; Crimm</p>
           <p style={{opacity:ease((t-cut.title-2.35)/1.3)}}>2026</p>
-          {t>=duration-.1&&<button className="continue" onClick={()=>{pause();setFinished(true)}}>Continue</button>}
         </div>}
+        {chapterTime>=2&&<ChapterTwo time={chapterTime} reduced={reduced}/>}
+        {t>=duration-.1&&<div className="preview-end"><p>End of preview</p><button onClick={replay}>Replay film</button></div>}
       </>}
-      {finished&&<div className="preview-end"><p>End of preview</p><button onClick={replay}>Replay</button></div>}
     </div>
-    {started&&!finished&&<section aria-label="Playback controls" className={'transport '+(controls||!playing?'visible':'')} onFocus={interact}>
+    {started&&<section aria-label="Playback controls" className={'transport '+(controls||!playing?'visible':'')} onFocus={interact}>
       <label className="seek"><span className="sr-only">Seek</span><input type="range" min="0" max={duration} step=".05" value={t} onPointerDown={e=>{
         dragging.current=true; e.currentTarget.setPointerCapture(e.pointerId); audio.stop()
       }} onPointerUp={()=>{dragging.current=false;if(clock.playing)sync()}} onPointerCancel={()=>{dragging.current=false;if(clock.playing)sync()}} onChange={e=>{interact();seek(Number(e.target.value),!dragging.current)}} /><output>{timeLabel(t)} / {timeLabel(duration)}</output></label>
@@ -161,7 +165,7 @@ function App() {
         <button onClick={replay}>Replay</button>
         <button aria-pressed={muted} onClick={()=>setMuted(!muted)}>{muted?'Unmute':'Mute'}</button>
         <label className="volume"><span className="sr-only">Volume</span><input type="range" min="0" max="1" step=".01" value={volume} onChange={e=>setVolume(Number(e.target.value))} /></label>
-        <button onClick={()=>{pause();seek(duration)}}>Skip opening</button>
+        {t<prologueEnd&&<button onClick={()=>seek(prologueEnd)}>Skip opening</button>}
         {document.fullscreenEnabled&&<button onClick={()=>void (fullscreen?document.exitFullscreen():shell.current!.requestFullscreen()).catch(()=>{})}>{fullscreen?'Exit fullscreen':'Fullscreen'}</button>}
         <button aria-pressed={reduced} onClick={()=>setReduced(!reduced)}>Reduced motion</button>
       </div>

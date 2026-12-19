@@ -25,7 +25,7 @@ interface Pose {
 }
 
 // The short bob and bun, scarf, swept hair and striped jacket persist across the worlds.
-function person(p: Pixels,x: number,y: number,id: number,scale: number,flip: number,pose: Pose={}) {
+export function person(p: Pixels,x: number,y: number,id: number,scale: number,flip: number,pose: Pose={}) {
   const {bend=0,turn=1,near=[10,23],far=[-8,24],feet=[[-4,36],[5,36]],seated=false,silhouette=false}=pose
   const coat=silhouette?2:id===0?4:5
   const trim=silhouette?4:id===0?7:6

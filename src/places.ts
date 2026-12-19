@@ -29,8 +29,9 @@ function house(p:Pixels,x:number,y:number,w:number,h:number,roof:boolean,tone:nu
 
 function town(p:Pixels,side:number,t:number) {
   p.box(-15,-25,270,300,2)
-  p.oval(side?179:66,56,14,14,5)
-  p.oval(side?184:72,53,12,12,2)
+  const moonX=side?203:66
+  p.oval(moonX,34,17,17,5)
+  p.oval(moonX+6,31,14,14,2)
   cloud(p,46+t*3,79,105)
   cloud(p,134+t*2,96,93)
   if(side) {

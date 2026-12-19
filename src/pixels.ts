@@ -34,13 +34,13 @@ export class Pixels {
     this.ctx.globalAlpha=old
   }
 
-  box(x: number,y: number,w: number,h: number,c: number) {
+  box(x: number,y: number,w: number,h: number,c: number|string) {
     const a=Math.round(this.x+x*this.sx), b=Math.round(this.y+y*this.sy)
-    this.ctx.fillStyle=colors[c]
+    this.ctx.fillStyle=typeof c==='number'?colors[c]:c
     this.ctx.fillRect(a,b,Math.round(this.x+(x+w)*this.sx)-a,Math.round(this.y+(y+h)*this.sy)-b)
   }
 
-  poly(points: readonly Point[], c: number) {
+  poly(points: readonly Point[], c: number|string) {
     const ys=points.map(([,y])=>y)
     for(let row=Math.floor(Math.min(...ys));row<Math.ceil(Math.max(...ys));row++) {
       const intersections: number[]=[]
@@ -56,14 +56,14 @@ export class Pixels {
     }
   }
 
-  oval(x: number,y: number,rx: number,ry: number,c: number) {
+  oval(x: number,y: number,rx: number,ry: number,c: number|string) {
     for(let row=-Math.floor(ry);row<=ry;row++) {
       const half=Math.round(rx*Math.sqrt(1-(row/ry)**2))
       this.box(x-half,y+row,2*half+1,1,c)
     }
   }
 
-  line(a: Point,b: Point,c: number,width=1) {
+  line(a: Point,b: Point,c: number|string,width=1) {
     const steps=Math.max(1,Math.ceil(Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]))))
     for(let i=0;i<=steps;i++) {
       this.box(mix(a[0],b[0],i/steps),mix(a[1],b[1],i/steps),width,width,c)
