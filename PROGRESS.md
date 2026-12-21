@@ -135,3 +135,6 @@ Production build passed. Chromium decoded the 351-second Wrapped score, sampled 
 
 ## Nickname narrative revision
 Revised original narration into Crimm's perspective and kept historical dialogue verbatim. The 72-second chapter retains its nickname groups and all 30 rat variants. The return highlights the joke, habit and affection branches and ends with the three supplied September 22 messages. The Best Bro node brightens as Siman's message types and splits into two stars for the handoff into OMG. Omitted the optional later message to let the main exchange settle. Regenerated the local score with the motif at the Best Bro reveal. Production build passed and Chromium checked 45 sampled moments across desktop, portrait and landscape, including dialogue and playback-control clearance. Stopped at this revision.
+
+## Preview cutoff
+The active preview ends on the fully typed September 22 Best Bro exchange at 388.555 seconds. Later Wrapped scenes are outside the playback duration. Regenerated the score for the 200-second Wrapped cut. Production build passed. Chromium verified that playback stops at the cutoff with the title and all three messages visible.

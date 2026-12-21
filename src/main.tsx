@@ -165,8 +165,7 @@ function App() {
           <p style={{opacity:ease((t-cut.title-2.35)/1.3)}}>2026</p>
         </div>}
         {chapterTime>=2&&!inWrapped&&<ChapterTwo time={chapterTime} reduced={reduced}/>}
-        {inWrapped&&wrapped&&t<duration-.1&&<wrapped.WrappedView time={['cussing','emoji','nicknames'].includes(wrappedShot(t-wrappedStart).shot)?t-wrappedStart:Math.floor((t-wrappedStart)*10)/10} reduced={reduced}/>}
-        {t>=duration-.1&&<div className="preview-end wrapped-end"><p>End of preview</p><button onClick={replay}>Replay film</button><button onClick={()=>{seek(wrappedStart,false);play()}}>Replay Wrapped</button></div>}
+        {inWrapped&&wrapped&&<wrapped.WrappedView time={['cussing','emoji','nicknames'].includes(wrappedShot(t-wrappedStart).shot)?t-wrappedStart:Math.floor((t-wrappedStart)*10)/10} reduced={reduced}/>}
       </>}
     </div>
     {started&&<section aria-label="Playback controls" className={'transport '+(controls||!playing?'visible':'')} onFocus={interact}>

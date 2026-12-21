@@ -43,7 +43,7 @@ for(const at of [3.2,14,62,158,198,224,250,264,286].map(retime))motif.forEach((n
   voice(at+[0,.52,1.35,1.95][j]+.2,note+12,1.53,.014,.04,j%2?-.3:.3,.26)
 })
 for(const [i,at] of starts.entries()){
-  if(i===0||at===wrappedCuts.cussing||at===wrappedCuts.nicknames)continue
+  if(i===0||at>=wrappedLength||at===wrappedCuts.cussing||at===wrappedCuts.nicknames)continue
   voice(at+.18,i%4?74:81,.38,.037,.014,.25,.31)
   voice(at+.33,i%4?81:88,.55,.028,.03,-.2,.21)
 }
@@ -99,7 +99,6 @@ for(let i=0;i<30;i++){
 for(const [i,note] of motif.entries()){
   voice(origin+nicknameCues.bro+i*.7,note,2.7,.073,.095,i%2?.24:-.24,.09)
 }
-voice(origin+nicknameCues.stars+.8,81,1.25,.036,.15,.3)
 const pcm=Buffer.alloc(44+count*4)
 pcm.write('RIFF',0);pcm.writeUInt32LE(pcm.length-8,4);pcm.write('WAVEfmt ',8);pcm.writeUInt32LE(16,16)
 pcm.writeUInt16LE(1,20);pcm.writeUInt16LE(2,22);pcm.writeUInt32LE(rate,24);pcm.writeUInt32LE(rate*4,28)

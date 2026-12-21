@@ -125,7 +125,7 @@ function tree(p:Pixels,t:number,m:number){
   })
 }
 export function nicknameArt(p:Pixels,t:number,m:number){
-  p.alpha(fade(t,.4,cue.end,1.1),()=>{
+  p.alpha(ease((t-.4)/1.1),()=>{
     for(const [x,y,c] of stars)p.box(x,y+Math.sin(t*.4+x)*m,1,1,c)
   })
   if(t<cue.tree){
@@ -159,12 +159,7 @@ export function nicknameArt(p:Pixels,t:number,m:number){
     if(leaves>0)p.alpha(ease((t-cue.return)/.8)*leaves,()=>p.frame(
       ()=>web(p,cue.universe+2+(t-cue.return)*.45,m,highlighted[line]),240*(1-zoom),108*(1-zoom),zoom))
     const glow=ease((t-bestBro)/.48)
-    const split=ease((t-cue.stars)/1.15)
-    const meet=ease((t-cue.stars-1.05)/1.95)
-    const spread=m?split*(1-meet):t>=cue.stars&&t<cue.end-.4?.42:0
-    p.alpha(ease((t-cue.return)/.4)*(1-ease((t-cue.end+.25)/.8)),()=>{
-      for(const side of [-1,1])light(p,240+side*24*spread,108+side*8*spread,2+glow*2-split)
-    })
+    p.alpha(ease((t-cue.return)/.4),()=>light(p,240,108,2+glow*2))
   }
 }
 export function NicknameCopy({time:t,reduced}:{time:number;reduced:boolean}){
@@ -215,10 +210,9 @@ export function NicknameCopy({time:t,reduced}:{time:number;reduced:boolean}){
     </>
   }
   if(t<cue.bro)return <p className="names-bottom" style={{opacity:fade(t,cue.favourite,cue.bro,.65)}}>But out of everything you've ever called me, there's one that'll always be my favourite.</p>
-  if(t>=cue.stars)return null
   return <>
-    <h2 className="names-best" style={{opacity:fade(t,cue.bro,cue.stars,.55)}}>BEST BRO</h2>
-    {t>=cue.chat&&<section className="names-exchange" aria-label="Selected Instagram messages" style={{opacity:fade(t,cue.chat,cue.stars,.75)}}>
+    <h2 className="names-best" style={{opacity:ease((t-cue.bro)/.55)}}>BEST BRO</h2>
+    {t>=cue.chat&&<section className="names-exchange" aria-label="Selected Instagram messages" style={{opacity:ease((t-cue.chat)/.75)}}>
       <header>September 22, 2026 &middot; Instagram</header>
       {exchange.filter(message=>t>=cue.chat+message.at).map(message=>{
         const age=t-cue.chat-message.at
