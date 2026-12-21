@@ -1,12 +1,12 @@
 import { Pixels } from './pixels'
 import { cut, loadCue, shotAt } from './prologue'
-import { ease, prologueEnd } from './timeline'
+import { ease, prologueEnd, wrappedStart } from './timeline'
 import { renderChapterTwo } from './chapter-two-art'
 import { dance, riding, skate, sunrise } from './montage'
 import { arena, loadPortal, split } from './places'
 import { approach, crossing, expansion, titleSky } from './space'
 
-export function createRenderer(canvas: HTMLCanvasElement,textCanvas:HTMLCanvasElement) {
+export function createRenderer(canvas: HTMLCanvasElement,textCanvas:HTMLCanvasElement,wrapped?: (p:Pixels,t:number,reduced:boolean)=>void) {
   const p = new Pixels(canvas)
   const text=textCanvas.getContext('2d')!
   text.setTransform(textCanvas.width/480,0,0,textCanvas.height/270,0,0)
@@ -19,6 +19,10 @@ export function createRenderer(canvas: HTMLCanvasElement,textCanvas:HTMLCanvasEl
     const s=t-cut[shot]
     p.box(0,0,480,270,0)
     text.clearRect(0,0,480,270)
+    if(t>=wrappedStart) {
+      wrapped?.(p,t-wrappedStart,reduced)
+      return
+    }
     if(t>=prologueEnd+2) {
       renderChapterTwo(p,text,t-prologueEnd,reduced)
       return

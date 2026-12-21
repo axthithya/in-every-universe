@@ -1,5 +1,5 @@
-import { duration, prologueEnd } from './timeline'
-import { beats, calendarCue, conversations, reflectionLine, sunflowerLine } from './chapter-two'
+import { wrappedStart, prologueEnd } from './timeline'
+import { beats, calendarCue, chapterTwoLength, conversations, reflectionLine, sunflowerLine } from './chapter-two'
 import { cut, loadCue, messages, motifStart } from './prologue'
 
 // Original four-note motif, voiced as overlapping sine and triangle partials.
@@ -7,7 +7,7 @@ export const motif = [57, 64, 62, 69]
 const frequency = (note: number) => 440 * 2 ** ((note-69)/12)
 
 export async function compose() {
-  const ctx = new OfflineAudioContext(2, 32000*duration, 32000)
+  const ctx = new OfflineAudioContext(2, 32000*wrappedStart, 32000)
   const master = ctx.createGain()
   master.gain.value = .62
   master.connect(ctx.destination)
@@ -118,7 +118,7 @@ export async function compose() {
     [beats.pullback-.4,31,43,50,57,11.2,.09],
     [beats.field,38,50,57,65,19,.095],
     [beats.field+16,29,41,52,57,20,.1],
-    [sunflowerLine.at,33,45,57,64,15.45,.20],
+    [sunflowerLine.at,33,45,57,64,chapterTwoLength-sunflowerLine.at,.20],
   ]
   for(const [at,bass,tenor,alto,top,length,volume] of beds) chord(phase+at,[bass,tenor,alto,top],length,volume)
   melody(phase+reflectionLine.at+.4,1.35,.079,-12)

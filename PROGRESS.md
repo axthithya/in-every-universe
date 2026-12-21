@@ -81,3 +81,57 @@ Production build and the three Chromium viewport checks passed. All 20 messages 
 The lower Arena caption uses Pixelify Sans again. INDIA sits in front of the left crescent, and NEPAL has clear space before the right crescent. The calendar advances every 0.35 seconds, with audio ticks on the same cue. Non-highlight dialogue uses character-based reading windows, while the two highlight holds are retained. The revised combined runtime is 3:11, and the local score was regenerated.
 
 Production build passed. Chromium checked all 20 messages, the shorter punctuation beat, the restored pixel font, the quick December-to-August rewind, all three reading layouts, and the updated score offset. [Review frames](qa/phase02-reading).
+
+## Phase 03 — Two Professional Yappers
+
+Wrapped is 4:53 and plays automatically after the sunflower hold. The film is now 8:04. It includes the animated platform and typing comparisons, message towers, bookshelf, BRO and emoji arcade rounds, nicknames, OMG, media and cassette, monthly skyline, calendar and constellation, peak day, midnight clock, ordinary-day vignettes, gaming achievement, and physical trophy cabinet. The bookshelf returns for The Little Things preview title.
+
+- [Phase 03 implementation, cue sheet, and changed files](docs/PHASE_03_IMPLEMENTATION.md)
+- [Scene contact sheet](qa/phase03/contact-sheet.png) and [individual frames](qa/phase03)
+- [Complete Wrapped MP4 with stereo score](qa/phase03/phase-03-wrapped.mp4)
+- The Phase 03 prompt supplies the only working numbers for this cut. Prior text and word totals differ and are documented in the implementation notes. No raw chat data was used.
+- `npm run build` passed. QA compared six data tables and twelve award titles against the brief. Chromium checks covered 45 storyboard moments in 1440 × 900, 390 × 844 and 844 × 390 viewports, grayscale after the sunflower transition, score scheduling and seek offsets, replay, reduced motion, mute, volume, fullscreen, notes and legibility. The runs saw zero browser console errors and external requests. The development server denies access to the source bank.
+- The sampled bubble field, emoji battle and monthly city drew at 60 FPS on desktop and 28.4–29 FPS in the narrow layout. Desktop p95 frame interval was 16.7 ms, narrow p95 was 50 ms. Three full scene-seek sweeps grew post-GC JavaScript heap by about 0.11 MB desktop and 0.81 MB narrow. [Raw measurements](qa/phase03/performance.json). These are Chromium viewport tests and a short heap check, with physical phones and other browsers still unverified.
+- Vite production sizes were 262.94 kB initial JS (86.90 kB gzip), 10.40 kB CSS (3.10 kB gzip), 28.26 kB lazy Wrapped JS (11.71 kB gzip), and 2.93 MB for the separately loaded Wrapped score. The existing film score is 2.68 MB. Illustrations are drawn in Canvas and the review video is local QA only.
+- The calendar cells visualize the supplied aggregate. The source brief does not include all active dates, so the calendar art is illustrative.
+
+Stopped at the Phase 04 title and local replay gate. 
+
+The final Phase 03 review video was captured across the full 293-second cut and decoded end to end. It is 1280 × 720 at 24 fps with original stereo audio.
+
+## Local preview polish
+
+Moved INDIA to the right of its crescent. Applied the existing gold accent to the two selected lines and added a pixel halo and glints as the glass breaks away. The flower stays centered at laptop scale during the device morph, then crossfades into the phone chat. The phone uses left-aligned Siman bubbles and right-aligned Crimm bubbles, with a matching accessible transcript.
+
+The field now holds for 0.45 seconds after the last message, then dissolves into Wrapped over 1.05 seconds. Regenerated the local stereo film score for the 186.555-second Wrapped entry cue. The existing Wrapped review video predates this pass.
+
+`npm run build` passed. Chromium verified both gold lines, the eight phone bubbles and their sender alignment, the accessible transcript, and the Wrapped handoff at 1440 × 900, 390 × 844, and 844 × 390. Reviewed the desktop phone frame. The local preview remains on port 5173.
+
+Extended “u felt alive” to 10.8 seconds. The sunflower bends, sheds petals in sequence, and loses its color across the end of the quote and the reply. Reduced motion keeps the wilt and color change without the falling trajectories. The short post-dialogue hold still leads into Wrapped, now at 188.555 seconds. Regenerated the stereo score and passed `npm run build`. Chromium frame sampling confirmed visible falling petals, the reduced-motion variant, and the loss of gold before the handoff.
+
+Revised the sunflower handoff so selected petals dissolve into white pixel flecks from their original positions. The same flecks rise and spread into the Wrapped title frame, then fade. Reduced motion uses stationary flecks with timed fades. The dialogue and score cues retain their timing. `npm run build` passed. Chromium checked particle continuity across the cut, upward movement, the title frame, and reduced motion.
+
+Wrapped typography now uses Segoe UI with system sans-serif fallbacks, tabular statistics, and dark backing for tables and rankings. Dense overlays sit higher on landscape screens to clear playback controls. The production build passed. Chromium verified 42 Wrapped samples across desktop, portrait, and short landscape viewports.
+
+## Phase 03 edit — The Cussing Championship
+
+The actual-text table now dissolves into Five Novels. Removed the non-text count card and the message towers from this cut at the owner's request. The previous BRO Championship is replaced by a 38-second fictional arcade sequence. Its four rounds use word attacks, the rat and donkey invasion, the fork and shield sequence, and the final boss barrage. The winner and participation trophies lead to Siman's dated line from the supplied brief and an animated handoff into the existing Emoji Battle. Health bars represent fictional game state only.
+
+Synthesized original arcade cues and retimed the 294-second Wrapped score. `npm run build` passed. Chromium decoded the complete score and checked 78 sampled moments across desktop, portrait, and short landscape, including round outcomes, the winner, the closing quote, and the Emoji Battle transition. Reviewed a desktop contact sheet spanning the full edit and checked the reduced-motion control. The earlier Wrapped review MP4 predates this edit.
+
+## Championship revision
+Crimm plays the rat and Siman the angel. The 54-second sequence has foreground round and knockout banners, a three-lane boss volley, the Crimmcrom server exit, a staged coronation, and a direct Emoji Battle handoff. Round one opens with DUMMY and USELESS and includes BRAINLESS. Retimed and rendered the local score. Production build passed. Chromium decoded 310 seconds of Wrapped audio and checked 66 samples across desktop and two phone orientations. Reviewed the desktop contact sheet across all four rounds and the ending. Physical mobile performance remains unverified.
+
+## Final round and trophy handoff
+Kept the arena visible during BRO... and removed the rats under the trophy. Siman's victory title lands in three beats. The cup cracks into pixels, reforms in Siman's hand, and passes to Crimm. The closing Instagram line types on the right with the earlier dialogue styling and fades before Emoji Battle. Extended the championship to 58 seconds and retimed the score. Production build passed. Chromium decoded 314 seconds of Wrapped audio and checked 33 moments across desktop, portrait, and landscape. Reviewed the trophy and dialogue frames and corrected a floating arm during the exit.
+
+## Emoji Battle revision
+The final Instagram message types in gold. The trophy scene fades completely before the split-screen emoji matchup. Each friend gets an animated lineup with their most-used emoji centered. The crying face receives an OFFICIALLY BANNED stamp in place of the combined total. Updated the score with lineup and stamp cues and adjusted nickname table clearance at short desktop heights. Build passed. Chromium decoded 314 seconds of audio and checked 33 frames across 960 × 600, 390 × 844 and 844 × 390. Verified the gold text, a dark canvas before entry, and control clearance. Reviewed the scene contact sheet.
+
+## Phase 03 — The Nickname Collection
+Replaced the nickname table and Oldie count with a 55-second constellation, ten rotating groups of approved names, a branching tree of 30 rat variants, and the Best bro ending. Used the supplied September 25 message and selected “An entire species discovered by Siman.” The closing point leads into OMG. Added original local music and effects and shifted later cues by 37 seconds.
+
+Production build passed. Chromium decoded the 351-second Wrapped score, sampled 26 positions at each of 960 × 600, 390 × 844 and 844 × 390, and checked playback, seeking, pause, resume, reduced-motion control and replay. Reviewed desktop and phone-layout frames, adjusted the last rat pair's reading window, and changed the discovery tree from spokes to branching paths. Physical phone performance was not measured. Stopped at the nickname revision.
+
+## Nickname narrative revision
+Revised original narration into Crimm's perspective and kept historical dialogue verbatim. The 72-second chapter retains its nickname groups and all 30 rat variants. The return highlights the joke, habit and affection branches and ends with the three supplied September 22 messages. The Best Bro node brightens as Siman's message types and splits into two stars for the handoff into OMG. Omitted the optional later message to let the main exchange settle. Regenerated the local score with the motif at the Best Bro reveal. Production build passed and Chromium checked 45 sampled moments across desktop, portrait and landscape, including dialogue and playback-control clearance. Stopped at this revision.

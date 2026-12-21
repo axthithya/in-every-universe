@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createRenderer } from './art'
 import { Score } from './score'
-import { clamp, duration, ease, prologueEnd, Timeline } from './timeline'
+import { clamp, duration, ease, prologueEnd, Timeline, wrappedStart } from './timeline'
+import { wrappedShot } from './wrapped-timeline'
 import { captions, cut, loadCue, messages, shotAt } from './prologue'
 import { approachCamera } from './space'
 import { ChapterTwo } from './chapter-two-view'
@@ -54,6 +55,7 @@ function App() {
   const [reduced,setReduced]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [audioFailed,setAudioFailed]=useState(false)
   const [fullscreen,setFullscreen]=useState(false)
+  const [wrapped,setWrapped]=useState<typeof import('./wrapped-package')>()
 
   function sync() {
     void audio.sync(()=>clock.time).catch(()=>setAudioFailed(true))
@@ -83,23 +85,32 @@ function App() {
     if(started) setControls(true)
   }
   useEffect(()=>{
-    renderer.current=createRenderer(canvas.current!,textCanvas.current!)
+    renderer.current=createRenderer(canvas.current!,textCanvas.current!,wrapped?.renderWrapped)
     let frame=0
     let previous=-1
+    let paintedAt=0
     function render() {
       const time=clock.time
-      if(time!==previous) {
+      const now=performance.now()
+      const interval=canvas.current!.clientWidth<620?1000/30-1:0
+      if(time!==previous&&(!clock.playing||now-paintedAt>=interval)) {
         renderer.current?.(time,reduced)
         setTime(time)
         previous=time
+        paintedAt=now
       }
+      if(clock.playing&&time>=wrappedStart-12)audio.queueWrapped(()=>clock.time)
       if(clock.playing && time>=duration) pause()
       if(performance.now()-lastInteraction.current>3200) setControls(false)
       frame=requestAnimationFrame(render)
     }
     frame=requestAnimationFrame(render)
     return ()=>cancelAnimationFrame(frame)
-  },[clock,reduced])
+  },[audio,clock,reduced,wrapped])
+  const prepareWrapped=t>=wrappedStart-24
+  useEffect(()=>{
+    if(prepareWrapped&&!wrapped)void import('./wrapped-package').then(setWrapped)
+  },[prepareWrapped,wrapped])
   useEffect(()=>{
     const update=()=>setFullscreen(Boolean(document.fullscreenElement))
     document.addEventListener('fullscreenchange',update)
@@ -109,6 +120,7 @@ function App() {
 
   const title=t>=cut.title&&t<prologueEnd+2
   const chapterTime=t-prologueEnd
+  const inWrapped=t>=wrappedStart
   const shot=shotAt(t)
   const caption=captions.find(cue=>t>=cue.start&&t<cue.end)
   const planetCamera=approachCamera(t,Number(!reduced))
@@ -121,7 +133,7 @@ function App() {
       event.preventDefault(); interact(); playing?pause():play()
     }
   }} tabIndex={-1}>
-    <div className="stage" data-time={t.toFixed(3)} data-shot={chapterTime>=2?chapterShot(chapterTime):shot}>
+    <div className={'stage'+(inWrapped?' wrapped-stage':'')} data-time={t.toFixed(3)} data-shot={inWrapped?wrappedShot(t-wrappedStart).shot:chapterTime>=2?chapterShot(chapterTime):shot}>
       <canvas ref={canvas} width="480" height="270" aria-hidden="true" />
       <canvas className="film-text-layer" ref={textCanvas} width="1440" height="810" aria-hidden="true" />
       {!started&&<button className="start" aria-label="Play opening" onClick={()=>{play();shell.current?.focus()}}><span aria-hidden="true" /></button>}
@@ -152,8 +164,9 @@ function App() {
           <p style={{opacity:ease((t-cut.title-1.7)/1.3)}}>Siman &amp; Crimm</p>
           <p style={{opacity:ease((t-cut.title-2.35)/1.3)}}>2026</p>
         </div>}
-        {chapterTime>=2&&<ChapterTwo time={chapterTime} reduced={reduced}/>}
-        {t>=duration-.1&&<div className="preview-end"><p>End of preview</p><button onClick={replay}>Replay film</button></div>}
+        {chapterTime>=2&&!inWrapped&&<ChapterTwo time={chapterTime} reduced={reduced}/>}
+        {inWrapped&&wrapped&&t<duration-.1&&<wrapped.WrappedView time={['cussing','emoji','nicknames'].includes(wrappedShot(t-wrappedStart).shot)?t-wrappedStart:Math.floor((t-wrappedStart)*10)/10} reduced={reduced}/>}
+        {t>=duration-.1&&<div className="preview-end wrapped-end"><p>End of preview</p><button onClick={replay}>Replay film</button><button onClick={()=>{seek(wrappedStart,false);play()}}>Replay Wrapped</button></div>}
       </>}
     </div>
     {started&&<section aria-label="Playback controls" className={'transport '+(controls||!playing?'visible':'')} onFocus={interact}>
@@ -166,6 +179,8 @@ function App() {
         <button aria-pressed={muted} onClick={()=>setMuted(!muted)}>{muted?'Unmute':'Mute'}</button>
         <label className="volume"><span className="sr-only">Volume</span><input type="range" min="0" max="1" step=".01" value={volume} onChange={e=>setVolume(Number(e.target.value))} /></label>
         {t<prologueEnd&&<button onClick={()=>seek(prologueEnd)}>Skip opening</button>}
+        {t>=prologueEnd&&t<wrappedStart&&<button onClick={()=>seek(wrappedStart)}>Skip to Wrapped</button>}
+        {inWrapped&&wrapped&&<wrapped.WrappedNotes/>}
         {document.fullscreenEnabled&&<button onClick={()=>void (fullscreen?document.exitFullscreen():shell.current!.requestFullscreen()).catch(()=>{})}>{fullscreen?'Exit fullscreen':'Fullscreen'}</button>}
         <button aria-pressed={reduced} onClick={()=>setReduced(!reduced)}>Reduced motion</button>
       </div>

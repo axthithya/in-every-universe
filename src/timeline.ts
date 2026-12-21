@@ -1,7 +1,9 @@
 import { chapterTwoLength } from './chapter-two'
+import { wrappedLength } from './wrapped-timeline'
 
 export const prologueEnd = 109
-export const duration = prologueEnd + chapterTwoLength
+export const wrappedStart = prologueEnd + chapterTwoLength
+export const duration = wrappedStart + wrappedLength
 export const clamp = (n: number, min = 0, max = 1) => Math.max(min, Math.min(max, n))
 export const ease = (n: number) => { const x = clamp(n); return x * x * (3 - 2 * x) }
 

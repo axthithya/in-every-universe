@@ -19,7 +19,7 @@ export const captions = [
   { start: cut.riding + .42, end: cut.dance, text: 'maybe in some universe we be riding horses' },
   { start: cut.dance + .42, end: cut.skate, text: 'Maybe in another one, me be admiring those moves.' },
   { start: cut.skate + .42, end: cut.sunrise, text: 'Or in another one, we be more cool.', emphasis: 'Skating.' },
-  { start: cut.sunrise + .5, end: cut.crossing, text: 'And somewhere, spending the last moments as beautiful as it was.' },
+  { start: cut.sunrise + .5, end: cut.crossing, text: 'And somewhere, we get to spend those last moments together.' },
   { start: cut.crossing + 1.1, end: cut.lands, text: 'But little did we know…' },
   { start: cut.lands + .55, end: loadCue.appear, text: 'In this universe, something special got us together.' },
   { start: cut.arena + 1.25, end: cut.quote, text: 'and who know? maybe somehow the magic worked in every other unviverse too' },

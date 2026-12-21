@@ -33,11 +33,11 @@ const roblox=scene(beats.field+1,'September 18, 2026 · Roblox',[
     ['Crimm','most of the roblox players are npc',2.25],
     ['Crimm','and u were not',1.6],
     ['Siman','reallly',1.35],
-    ['Crimm','u felt alive',8.8,true],
+    ['Crimm','u felt alive',10.8,true],
     ['Siman','wow',1.8],
 ])
 export const conversations=[instagram,roblox]
-export const chapterTwoLength=Math.ceil(roblox.end+4.5)
+export const chapterTwoLength=roblox.end+.45
 
 export function conversationAt(t:number) {
   for(const group of conversations) {

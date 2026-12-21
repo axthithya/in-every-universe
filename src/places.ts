@@ -121,7 +121,7 @@ const skyGlyphs: Record<string,readonly number[]> = {
 }
 
 function skyTitle(p:Pixels,name:string,s:number) {
-  const left=120-(name.length*6-1)*2
+  const left=name==='INDIA'?90:120-(name.length*6-1)*2
   p.alpha(ease((s-.28)/.56),()=>{
     p.frame(()=>{
       for(const [letter,glyph] of [...name].entries()){

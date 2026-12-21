@@ -1,9 +1,14 @@
-import { Pixels, mix, seed, type Point } from './pixels'
+import { Pixels, gold, mix, seed, type Point } from './pixels'
 import { clamp, ease } from './timeline'
 import { beats, calendarCue, chapterTwoLength, conversations, reflectionLine, sunflowerLine } from './chapter-two'
 
 const width=480,height=270
 const bloomTones={stem:'#597743',leaf:'#74974B',shade:'#C88327',petal:'#E9B642',tip:'#F8D763',disk:'#54391F',pollen:'#9B682C'}
+const petalRelease=sunflowerLine.end-2.35
+const petalAngle=(index:number)=>index*Math.PI*2/15
+const bloomHead=(sway:number,droop:number):Point=>[sway+6*droop,-85+4*droop]
+const releasingPetals=[0,6,12,4,10,2,14,8]
+const releaseTime=(order:number)=>petalRelease+.25+order*.19
 const chapterCues=(Object.entries(beats) as [keyof typeof beats,number][]).reverse()
 export function chapterShot(t:number) {
   return chapterCues.find(([,start])=>t>=start)?.[0]??'handoff'
@@ -13,21 +18,26 @@ function colorOval(p:Pixels,x:number,y:number,rx:number,ry:number,tone:number,co
   p.oval(x,y,rx,ry,tone)
   if(amount>0)p.alpha(amount,()=>p.oval(x,y,rx,ry,color))
 }
-function sunflower(p:Pixels,x:number,y:number,scale:number,sway:number,color=0,dim=false) {
+function sunflower(p:Pixels,x:number,y:number,scale:number,sway:number,color=0,dim=false,time=-1) {
   p.frame(()=>{
-    const head:Point=[sway,-85], lower:Point=[sway*.52,-39]
+    const droop=ease((time-petalRelease)/2.3)
+    const head=bloomHead(sway,droop)
+    const lower:Point=[sway*.52+2*droop,-39]
     const drawStem=(stem:number|string,leaf:number|string)=>{
       p.line([0,0],lower,stem,2);p.line(lower,head,stem,2)
-      p.poly([[0,-24],[-12,-35],[-22,-38],[-17,-29],[-9,-24]],leaf)
-      p.poly([[0,-40],[12,-55],[20,-57],[16,-47],[8,-41]],leaf)
+      p.poly([[0,-24],[-12,-35+3*droop],[-22,-38+5*droop],[-17,-29+4*droop],[-9,-24+2*droop]],leaf)
+      p.poly([[lower[0],-40],[12,-55+4*droop],[20,-57+7*droop],[16,-47+5*droop],[8,-41+2*droop]],leaf)
     }
     drawStem(dim?4:6,dim?3:5)
     if(color>0)p.alpha(color,()=>drawStem(bloomTones.stem,bloomTones.leaf))
     for(let i=0;i<15;i++){
-      const a=i*Math.PI*2/15
-      const px=head[0]+Math.cos(a)*15,py=head[1]+Math.sin(a)*14
-      colorOval(p,px,py,5,4,dim?4:i%3===0?7:8,i%3===0?bloomTones.shade:bloomTones.petal,color)
-      colorOval(p,head[0]+Math.cos(a)*18,head[1]+Math.sin(a)*17,3,2,dim?5:8,bloomTones.tip,color)
+      const a=petalAngle(i)
+      const release=releasingPetals.indexOf(i)
+      const dissolved=release<0?0:ease((time-releaseTime(release))/.25)
+      if(dissolved<1)p.alpha(1-dissolved,()=>{
+        colorOval(p,head[0]+Math.cos(a)*15,head[1]+Math.sin(a)*14,5,4,dim?4:i%3===0?7:8,i%3===0?bloomTones.shade:bloomTones.petal,color)
+        colorOval(p,head[0]+Math.cos(a)*18,head[1]+Math.sin(a)*17,3,2,dim?5:8,bloomTones.tip,color)
+      })
     }
     colorOval(p,head[0],head[1],11,10,dim?2:4,bloomTones.disk,color)
     for(let i=0;i<21;i++){
@@ -100,7 +110,16 @@ function reflections(p:Pixels,t:number,m:number,focus:number) {
     }
   }
   p.alpha(.45+.3*dissolve,()=>p.oval(center,182,51,7,3))
+  const glow=ease((dissolve-.68)/.32)
+  p.alpha(glow*.16,()=>p.oval(center,83,43,39,gold.ember))
+  p.alpha(glow*.18,()=>p.oval(center,83,31,28,gold.trail))
   sunflower(p,center,178,1.12,Math.sin(t*.7)*1.25*m)
+  p.alpha(glow*.68,()=>{
+    for(const [x,y] of [[-29,-7],[27,-14],[23,19]]){
+      p.box(center+x-2,83+y,5,1,gold.ray)
+      p.box(center+x,81+y,1,5,gold.ray)
+    }
+  })
 }
 
 function wilt(p:Pixels,x:number,y:number,h:number,bend:number,tone:number) {
@@ -111,10 +130,15 @@ function wilt(p:Pixels,x:number,y:number,h:number,bend:number,tone:number) {
   p.oval(neck+7,y-h+6,4+h*.11,2+h*.035,Math.max(2,tone-1))
   p.line([x,y-h*.28],[x-6,y-h*.4],tone)
 }
-function field(p:Pixels,t:number,m:number) {
-  const alive=clamp((t-sunflowerLine.at)/1.8)
-  const daylight=ease((t-sunflowerLine.at-.5)/4.7)
+function fieldBloom(t:number,m:number) {
+  const lightLeft=1-ease((t-petalRelease)/2.8)
+  const daylight=ease((t-sunflowerLine.at-.5)/4.7)*lightLeft
   const glide=ease((t-beats.field+1.9)/14)*m
+  return {lightLeft,daylight,glide,scale:1.36+.15*glide,sway:Math.sin(t*.92)*m*(1.1+daylight*2.6)}
+}
+function field(p:Pixels,t:number,m:number,colorWeight=1) {
+  const alive=ease((t-sunflowerLine.at)/1.8)
+  const {lightLeft,daylight,glide,scale,sway}=fieldBloom(t,m)
   p.box(0,0,width,height,2)
   p.alpha(daylight,()=>{
     p.oval(316,75,149,54,3);p.oval(316,75,75,37,4);p.oval(316,77,24,24,6)
@@ -140,7 +164,37 @@ function field(p:Pixels,t:number,m:number) {
     const x=seed(i+293)*480,y=171+seed(i+13)*90
     p.line([x,y],[x+Math.sin(t+i)*daylight*m*5,y-3-i%7],i%3===0?3:2)
   }
-  sunflower(p,327,199,1.36+.15*glide,Math.sin(t*.92)*m*(1.1+daylight*2.6),ease(alive))
+  sunflower(p,327,199,scale,sway,alive*colorWeight*lightLeft,false,t)
+}
+
+// Both shots sample the same release times so each fleck survives the cut at its current position.
+export function drawPetalParticles(p:Pixels,t:number,m:number) {
+  if(t<releaseTime(0)||t>=chapterTwoLength+8.5)return
+  for(const [order,petal] of releasingPetals.entries()){
+    const release=releaseTime(order)
+    const age=t-release
+    if(age<=0)continue
+    const {scale,sway}=fieldBloom(release,m)
+    const [hx,hy]=bloomHead(sway,ease((release-petalRelease)/2.3))
+    const a=petalAngle(petal)
+    const originX=327+(hx+Math.cos(a)*17)*scale
+    const originY=199+(hy+Math.sin(a)*16)*scale
+    for(let i=0;i<8;i++){
+      const key=order*8+i
+      const spread=ease(age/(4.8+seed(key+41)*4))*m
+      const x=originX+(seed(key+100)*300-206)*spread+(seed(key+18)-.5)*9
+      const y=originY-(13+seed(key+87)*69)*spread+(seed(key+39)-.5)*7
+      const size=i%4===0?3:1+i%2
+      const opacity=ease(age/.22)*(1-ease((t-chapterTwoLength-5.9)/2.6))*(.42+seed(key+75)*.48)
+      p.alpha(opacity,()=>{
+        p.box(x,y,size,1,8)
+        if(size===3)p.box(x+1,y+1,1,1,7)
+      })
+    }
+  }
+}
+export function sunflowerHandoff(p:Pixels,t:number,m:number,color:number) {
+  field(p,chapterTwoLength+t,m,color)
 }
 const xDirection=(i:number)=>i%2===0?-1:1
 
@@ -165,11 +219,9 @@ function display(p:Pixels,screen:Screen,keyboard:number,phoneWeight:number,draw:
   p.ctx.restore()
 }
 
-const scrollText=conversations[0].lines.map(line=>line.text)
 function scrolling(p:Pixels,ctx:CanvasRenderingContext2D,t:number,m:number,[x,y,w,h]:Screen,opacity:number) {
-  // Offset echoes add directional blur while the screen accelerates.
-  const age=Math.max(0,t-beats.phone),motion=ease(age/3.3)*m
-  p.box(0,0,width,height,2)
+  const age=Math.max(0,t-beats.phone-1.13)*m
+  p.alpha(opacity,()=>p.box(0,0,width,height,2))
   ctx.save()
   ctx.translate(x,y)
   ctx.scale(w/192,h/492)
@@ -178,25 +230,35 @@ function scrolling(p:Pixels,ctx:CanvasRenderingContext2D,t:number,m:number,[x,y,
   ctx.fillRect(0,0,192,43)
   ctx.font='bold 19px system-ui'
   ctx.fillStyle='#d2d2d2'
-  ctx.fillText('Instagram',14,29)
-  ctx.beginPath();ctx.rect(0,44,192,448);ctx.clip()
-  ctx.font='17px system-ui'
-  for(let i=0;i<8;i++){
-    const y=64+(i*72+576-(age*28+age*age*30)*m%576)%576
-    if(y>492)continue
-    const x=14+(i%2)*7
+  ctx.fillText('Instagram',14,27)
+  ctx.font='10px system-ui'
+  ctx.fillText('SIMAN',14,58)
+  ctx.textAlign='right'
+  ctx.fillText('CRIMM',178,58)
+  ctx.textAlign='left'
+  ctx.beginPath();ctx.rect(0,66,192,426);ctx.clip()
+  ctx.font='15px system-ui'
+  let top=72-age*age*23
+  for(const message of conversations[0].lines){
     const rows:string[]=[]
     let row=''
-    for(const word of scrollText[i].split(' ')){
+    for(const word of message.text.split(' ')){
       const next=row?row+' '+word:word
-      if(row&&ctx.measureText(next).width>151){rows.push(row);row=word}
+      if(row&&ctx.measureText(next).width>139){rows.push(row);row=word}
       else row=next
     }
     rows.push(row)
-    for(const [dy,alpha] of [[11,.13],[6,.21],[3,.36],[0,1]]){
-      ctx.globalAlpha=opacity*(dy?motion:1)*alpha
-      rows.forEach((text,index)=>ctx.fillText(text,x,y+dy+index*20))
-    }
+    const outgoing=message.sender==='Crimm'
+    const bubbleWidth=Math.ceil(Math.max(...rows.map(text=>ctx.measureText(text).width)))+20
+    const bubbleHeight=rows.length*17+10
+    const left=outgoing?184-bubbleWidth:8
+    ctx.fillStyle=outgoing?'#505050':'#303030'
+    ctx.beginPath()
+    ctx.roundRect(left,top,bubbleWidth,bubbleHeight,outgoing?[11,11,4,11]:[11,11,11,4])
+    ctx.fill()
+    ctx.fillStyle=message.highlight?'#f7c850':'#f4f4f4'
+    rows.forEach((text,index)=>ctx.fillText(text,left+10,top+16+index*17))
+    top+=bubbleHeight+5
   }
   ctx.restore()
 }
@@ -217,11 +279,16 @@ export function renderChapterTwo(p:Pixels,text:CanvasRenderingContext2D,t:number
     const target=screenMix(laptop,phone,morph)
     const screen=screenMix(target,full,focus)
     display(p,screen,(1-focus)*(1-morph),morph,()=>{
-      reflections(p,t,m,focus)
-      if(morph>.44){
-        const fade=ease((morph-.44)/.56)
-        p.alpha(fade,()=>scrolling(p,text,t,m,screen,fade))
+      const fade=ease(morph/.6)
+      p.box(0,0,width,height,1)
+      if(fade<1){
+        // Keep the laptop image at a fixed size while the device narrows around it.
+        const scaleX=morph>0?laptop[2]/screen[2]:1
+        const scaleY=morph>0?laptop[3]/screen[3]:1
+        p.alpha(1-fade,()=>p.frame(()=>reflections(p,t,m,focus),
+          width*(1-scaleX)/2,height*(1-scaleY)/2,scaleX,scaleY))
       }
+      if(fade>0)scrolling(p,text,t,m,screen,fade)
     })
     if(shot==='laptop')p.alpha(1-ease((t-beats.laptop)/.85),()=>p.box(0,0,width,height,0))
   } else if(shot==='phone'){
@@ -241,5 +308,5 @@ export function renderChapterTwo(p:Pixels,text:CanvasRenderingContext2D,t:number
     const scrim=(1-ease((t-beats.pullback+.3)/.7))+ease((t-beats.field)/.85)
     for(let i=0;i<12;i++)p.alpha(scrim*.13*(1-i/12),()=>p.box(0,0,195+i*7,height,0))
   }
-  p.alpha(ease((t-chapterTwoLength+1.5)/1.5),()=>p.box(0,0,width,height,0))
+  if(shot==='field')drawPetalParticles(p,t,m)
 }

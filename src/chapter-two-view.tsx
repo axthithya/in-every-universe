@@ -1,4 +1,4 @@
-import { beats, calendarCue, conversationAt, rewindMonths } from './chapter-two'
+import { beats, calendarCue, conversationAt, conversations, rewindMonths } from './chapter-two'
 import { chapterShot } from './chapter-two-art'
 import { clamp, ease } from './timeline'
 
@@ -31,6 +31,13 @@ export function ChapterTwo({time,reduced}:{time:number;reduced:boolean}){
           </article>
         })}
       </div>
+    </section>
+  }
+  if(shot==='phone'){
+    const instagram=conversations[0]
+    return <section className="sr-only" aria-label="Selected Instagram messages">
+      <p>{instagram.date}</p>
+      <ol>{instagram.lines.map(message=><li key={message.at}>{message.sender}: {message.text}</li>)}</ol>
     </section>
   }
   if(shot==='rewind'){
