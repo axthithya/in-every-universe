@@ -138,3 +138,50 @@ Revised original narration into Crimm's perspective and kept historical dialogue
 
 ## Preview cutoff
 The active preview ends on the fully typed September 22 Best Bro exchange at 388.555 seconds. Later Wrapped scenes are outside the playback duration. Regenerated the score for the 200-second Wrapped cut. Production build passed. Chromium verified that playback stops at the cutoff with the title and all three messages visible.
+
+## Reversible cinema pass through BEST BRO
+
+Polished the current 388.555-second cut. Added foreground transitions between moving worlds, character poses, lighting, portal depth, a staggered mirror fracture, stable phone bubble widths, a bookshelf reveal, an arcade screen opening, fighter reactions and constellation pulses. Preserved the dialogue, all rat variants, music and cut times. Cached chat layout, limited redundant canvas clears and capped rendering at 60 fps or 30 fps below 620 px.
+
+Production build passed. Local Playwright Chromium sampled 36 moments per viewport at 960 x 540, 390 x 844 and 844 x 390, exercised reduced motion, and verified playback stopped on all three final messages. Reviewed the contact sheets. Nineteen seek checks reproduced both canvas layers exactly. In a 475-frame renderer-only sample, median draw submission took 0.6 ms and p95 took 9.1 ms. This excludes browser compositing, audio and React. No physical phone test.
+
+Local undo from project root uses node .git/cinema-before-20261221/undo.cjs with optional --check. Tested restoration and later-edit refusal in a temporary copy. The snapshot is local to this checkout. Rebuild dist after undo if using production output. Stopped at the existing preview cutoff.
+
+## Wall clocks and simplified Wrapped scenes
+
+Replaced wall pictures with digital clocks showing 10:56 in India and 11:11 in Nepal. Replaced the on-screen tables and percentages with two chat streams, a combined count, then the text count. The last bubble turns into a set of five illustrated books and an animated spread. Moved the novel estimate to About the counts. Paired Crimm and Siman directly with their emoji and count in the matchup. Kept music, timing and the BEST BRO cutoff.
+
+Production build passed. Chromium checked 48 sampled positions and six reduced-motion positions across 960 x 540, 390 x 844 and 844 x 390. Verified the devices render after a direct seek, sampled scenes contain no tables and playback stops on all three messages at 388.555 seconds. Reviewed contact sheets. Physical devices were not tested. Undo this pass first with node .git/wrapped-before-20261221/undo.cjs. The earlier cinema restore point remains separate.
+
+## Emoji labels and nickname typography
+
+Moved the emoji lineup counts to the Wrapped HTML overlay and aligned each with its emoji name. Centered the two gold titles under the featured emojis and removed the sender prefixes. Distinguished the two middle-finger variants with a smaller skin-tone label. Applied the existing Wrapped sans-serif to the full nickname sequence, including the constellation labels and the final exchange.
+
+Production build passed. Local Chromium verified both five-emoji lineups, gold title clearance, nickname typography and the three-message ending at 1440 x 810, 390 x 844, 320 x 568 and 740 x 320. Reviewed the portrait layout. This pass has its own local restore point at .git/emoji-before-20261222/undo.cjs.
+
+## Updated Wrapped count and nickname opening
+
+Used the supplied 98,740+ combined total in both reveals. Marked the active platform, word and emoji counts as archive minimums with a plus sign. No revised breakdown was supplied. Removed the text-only count card and animated the chat streams gathering into the book while the combined count fades. Styled the nickname opening with the same weight and scale as the Wrapped headings.
+
+Build passed. Chromium verified the intro total, platform and word counts, the transition into Five Novels, the emoji counts, the nickname opening and all three ending messages at desktop, portrait and landscape sizes. Reviewed the 320 px opening. Undo this pass with node .git/counts-before-20261222/undo.cjs.
+
+## First BEST BRO moments
+
+Updated the final reveal with the supplied September 4 Roblox and September 11 Instagram exchanges. Roblox types on the left before Instagram types on the right. The central star brightens at the end of both sequences, then both panels hold with the requested caption. The preview ends on that hold at 388.555 seconds.
+
+Build passed. Chromium verified the order, exact message text, highlights, reduced motion, control clearance and playback cutoff at 1440 x 810, 390 x 844, 320 x 568 and 740 x 320. Reviewed desktop and compact portrait screenshots.
+
+## Nickname typography and BEST BRO conversations
+Reduced narration to a shared 14–25 px semibold style. Reworked the milestone panels with pixel markers, fine connecting lines, softer highlights and aligned closing messages on wide screens. Chromium verified single-line opening sentences, both conversations, highlights, playback cutoff, reduced motion and control clearance at 1440 × 810, 390 × 844, 320 × 568 and 740 × 320. Adjusted compact portrait spacing after testing. Production build passed.
+
+## Sunflower to Wrapped playback fix
+
+Reproduced the reported black canvas at 3:13 in a production preview by blocking the separate Wrapped JavaScript request. Playback kept advancing even though the renderer had no Wrapped drawing function. The initial application bundle now includes the Wrapped renderer and text overlay, removing the mid-playback download. The initial JavaScript grew from 89.79 to 108.25 kB gzip.
+
+Production build and local Playwright Chromium checks passed. Blocked the old chunk URL again and sampled playback across the reported timestamp. The canvas kept drawing, with no request for the old chunk or uncaught browser errors. Paused seeks verified the field, Wrapped intro, platforms and final nickname frame with both motion settings. A fresh portrait session also reached the first Wrapped title using the skip controls. Physical devices were not tested.
+
+## Five novels and championship opening
+
+Clarified the five-novel comparison as a word count. Timed opposing title slides, converging chevrons and a VS impact to the existing arcade opening before round one. Reduced motion uses fixed positions and fades. The approved 371,424+ minimum remains pending an updated word total from the owner.
+
+Production build passed. Chromium checked the book caption, word count, both intro titles and first round at 960 x 540, 320 x 568 and 740 x 320 with both motion settings represented. All sampled titles cleared the controls. Reviewed the desktop championship frame.

@@ -71,14 +71,18 @@ export function bookshelf(p:Pixels,s:number,m:number,exit=false){
   p.box(60,82,361,6,4);p.box(60,168,361,8,5);p.box(60,176,361,4,3)
   for(const x of [62,412]){p.box(x,14,8,208,5);p.box(x+2,14,1,207,6)}
   for(let j=0;j<5;j++){
-    const grow=ease((s-2.1-j*.69)/1.1)
-    const h=(51+seed(j+15)*22)*grow
+    const grow=ease((s-1.45-j*.62)/.76)
+    if(!grow)continue
+    const h=51+seed(j+15)*22
     const exitMove=exit&&j===2?ease((s-1)/2)*m:0
-    const x=126+j*46+exitMove*21,y=168-h-exitMove*21,w=30+j%2*4
+    const x=126+j*46+exitMove*21,y=168-h*grow-exitMove*21,w=30+j%2*4
+    p.ctx.save()
+    p.ctx.beginPath();p.ctx.rect(60,0,360,168);p.ctx.clip()
     p.box(x+4,y,w,h,j%2?4:6);p.box(x,y+2,7,h-2,2)
     p.box(x+4,y+6,w,2,7);p.box(x+4,y+h-7,w,2,4)
     for(let k=0;k<3;k++)p.box(x+12,y+15+k*4,10+k%2*3,1,3)
     p.oval(x+17,y+h-18,4,4,4)
+    p.ctx.restore()
   }
 }
 export function bookSpread(p:Pixels,t:number){

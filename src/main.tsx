@@ -4,8 +4,10 @@ import { createRenderer } from './art'
 import { Score } from './score'
 import { clamp, duration, ease, prologueEnd, Timeline, wrappedStart } from './timeline'
 import { wrappedShot } from './wrapped-timeline'
+import { WrappedNotes, WrappedView } from './wrapped-package'
 import { captions, cut, loadCue, messages, shotAt } from './prologue'
 import { approachCamera } from './space'
+import { roomTimes } from './places'
 import { ChapterTwo } from './chapter-two-view'
 import { chapterShot } from './chapter-two-art'
 import '@fontsource/pixelify-sans/latin-400.css'
@@ -26,7 +28,10 @@ function MessageGroup({ t, reduced }: { t: number; reduced: boolean }) {
   return <section className="conversation" aria-label="Selected messages" style={{opacity}}>
     <header>Oct 15, 2026 <span aria-hidden="true">·</span> Instagram</header>
     <div className="source">Selected messages</div>
-    {active&&<article key={active.id} data-quote={active.id} style={{opacity:ease((t-active.start)/.32)*ease((active.end-t)/.5)}}>
+    {active&&<article key={active.id} data-quote={active.id} style={{
+      opacity:ease((t-active.start)/.32)*ease((active.end-t)/.5),
+      transform:reduced?undefined:`translateY(${10*(1-ease((t-active.start)/.45))-6*ease((t-active.end+.45)/.45)}px)`,
+    }}>
       <h2>{active.sender}</h2>
       <p>
         <span className="sr-only">{active.text}</span>
@@ -55,7 +60,6 @@ function App() {
   const [reduced,setReduced]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [audioFailed,setAudioFailed]=useState(false)
   const [fullscreen,setFullscreen]=useState(false)
-  const [wrapped,setWrapped]=useState<typeof import('./wrapped-package')>()
 
   function sync() {
     void audio.sync(()=>clock.time).catch(()=>setAudioFailed(true))
@@ -85,32 +89,32 @@ function App() {
     if(started) setControls(true)
   }
   useEffect(()=>{
-    renderer.current=createRenderer(canvas.current!,textCanvas.current!,wrapped?.renderWrapped)
+    renderer.current=createRenderer(canvas.current!,textCanvas.current!)
     let frame=0
     let previous=-1
     let paintedAt=0
     function render() {
       const time=clock.time
       const now=performance.now()
-      const interval=canvas.current!.clientWidth<620?1000/30-1:0
-      if(time!==previous&&(!clock.playing||now-paintedAt>=interval)) {
+      const interval=1000/(canvas.current!.clientWidth<620?30:60)
+      const elapsed=now-paintedAt
+      if(time!==previous&&(!clock.playing||time>=duration||elapsed>=interval-1)) {
         renderer.current?.(time,reduced)
         setTime(time)
         previous=time
-        paintedAt=now
+        paintedAt=!clock.playing||elapsed>=2*interval?now:paintedAt+interval
       }
       if(clock.playing&&time>=wrappedStart-12)audio.queueWrapped(()=>clock.time)
       if(clock.playing && time>=duration) pause()
-      if(performance.now()-lastInteraction.current>3200) setControls(false)
+      if(lastInteraction.current!==-Infinity&&now-lastInteraction.current>3200){
+        lastInteraction.current=-Infinity
+        setControls(false)
+      }
       frame=requestAnimationFrame(render)
     }
     frame=requestAnimationFrame(render)
     return ()=>cancelAnimationFrame(frame)
-  },[audio,clock,reduced,wrapped])
-  const prepareWrapped=t>=wrappedStart-24
-  useEffect(()=>{
-    if(prepareWrapped&&!wrapped)void import('./wrapped-package').then(setWrapped)
-  },[prepareWrapped,wrapped])
+  },[audio,clock,reduced])
   useEffect(()=>{
     const update=()=>setFullscreen(Boolean(document.fullscreenElement))
     document.addEventListener('fullscreenchange',update)
@@ -119,6 +123,7 @@ function App() {
   useEffect(()=>{ audio.volume(muted?0:volume) },[audio,volume,muted])
 
   const title=t>=cut.title&&t<prologueEnd+2
+  const titleDrift=reduced?0:1-ease((t-cut.title)/2.4)
   const chapterTime=t-prologueEnd
   const inWrapped=t>=wrappedStart
   const shot=shotAt(t)
@@ -140,6 +145,7 @@ function App() {
       {started&&<>
         <MessageGroup t={t} reduced={reduced} />
         {shot==='lands'&&<span className="sr-only">India and Nepal</span>}
+        {shot==='rooms'&&<span className="sr-only">India {roomTimes[0]}, Nepal {roomTimes[1]}</span>}
         {shot==='arena'&&<div className="lobby" style={{opacity:ease((t-cut.arena-.35)/.6)*ease((cut.expansion-t)/.4)}}>
           <h1>Ability Arena</h1>
         </div>}
@@ -160,12 +166,15 @@ function App() {
           transform:reduced?undefined:`scale(${1+.36*ease((t-loadCue.appear)/1.1)})`,
         }}>loading....</div>}
         {title&&<div className="title" style={{opacity:1-ease(chapterTime/2)}}>
-          <h1 aria-label="In Every Universe"><span style={{opacity:ease((t-cut.title)/.85)}}>IN EVERY</span><span style={{opacity:ease((t-cut.title-.38)/1.12)}}>UNIVERSE</span></h1>
+          <h1 aria-label="In Every Universe">
+            <span style={{opacity:ease((t-cut.title)/.85),transform:`translateX(${-6*titleDrift}%)`}}>IN EVERY</span>
+            <span style={{opacity:ease((t-cut.title-.38)/1.12),transform:`translateX(${6*titleDrift}%)`}}>UNIVERSE</span>
+          </h1>
           <p style={{opacity:ease((t-cut.title-1.7)/1.3)}}>Siman &amp; Crimm</p>
           <p style={{opacity:ease((t-cut.title-2.35)/1.3)}}>2026</p>
         </div>}
         {chapterTime>=2&&!inWrapped&&<ChapterTwo time={chapterTime} reduced={reduced}/>}
-        {inWrapped&&wrapped&&<wrapped.WrappedView time={['cussing','emoji','nicknames'].includes(wrappedShot(t-wrappedStart).shot)?t-wrappedStart:Math.floor((t-wrappedStart)*10)/10} reduced={reduced}/>}
+        {inWrapped&&<WrappedView time={['cussing','emoji','nicknames'].includes(wrappedShot(t-wrappedStart).shot)?t-wrappedStart:Math.floor((t-wrappedStart)*10)/10} reduced={reduced}/>}
       </>}
     </div>
     {started&&<section aria-label="Playback controls" className={'transport '+(controls||!playing?'visible':'')} onFocus={interact}>
@@ -179,7 +188,7 @@ function App() {
         <label className="volume"><span className="sr-only">Volume</span><input type="range" min="0" max="1" step=".01" value={volume} onChange={e=>setVolume(Number(e.target.value))} /></label>
         {t<prologueEnd&&<button onClick={()=>seek(prologueEnd)}>Skip opening</button>}
         {t>=prologueEnd&&t<wrappedStart&&<button onClick={()=>seek(wrappedStart)}>Skip to Wrapped</button>}
-        {inWrapped&&wrapped&&<wrapped.WrappedNotes/>}
+        {inWrapped&&<WrappedNotes/>}
         {document.fullscreenEnabled&&<button onClick={()=>void (fullscreen?document.exitFullscreen():shell.current!.requestFullscreen()).catch(()=>{})}>{fullscreen?'Exit fullscreen':'Fullscreen'}</button>}
         <button aria-pressed={reduced} onClick={()=>setReduced(!reduced)}>Reduced motion</button>
       </div>

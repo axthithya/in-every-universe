@@ -28,6 +28,8 @@ export class Pixels {
   }
 
   alpha(value: number, draw: () => void) {
+    if(value<=0)return
+    if(value>=1){draw();return}
     const old=this.ctx.globalAlpha
     this.ctx.globalAlpha=old*Math.max(0,Math.min(1,value))
     draw()
@@ -64,6 +66,16 @@ export class Pixels {
   }
 
   line(a: Point,b: Point,c: number|string,width=1) {
+    if(width===1){
+      if(a[1]===b[1]){
+        this.box(Math.min(a[0],b[0]),a[1],Math.abs(b[0]-a[0])+1,1,c)
+        return
+      }
+      if(a[0]===b[0]){
+        this.box(a[0],Math.min(a[1],b[1]),1,Math.abs(b[1]-a[1])+1,c)
+        return
+      }
+    }
     const steps=Math.max(1,Math.ceil(Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]))))
     for(let i=0;i<=steps;i++) {
       this.box(mix(a[0],b[0],i/steps),mix(a[1],b[1],i/steps),width,width,c)

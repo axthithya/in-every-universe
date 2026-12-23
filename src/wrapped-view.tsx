@@ -1,8 +1,8 @@
 import { NicknameCopy } from './nicknames'
-import { attacks,closingMessage,emojiAt,quietAt,rounds,winnerAt } from './cussing-cues'
+import { attacks,championshipAt,closingMessage,emojiAt,quietAt,rounds,winnerAt } from './cussing-cues'
 import { memo,useState } from 'react'
 import { wrapped as w, awards, emojiNames, number as n } from './wrapped-data'
-import { emojiCues,wrappedShot } from './wrapped-timeline'
+import { emojiCues,emojiLineupOrder,emojiLineupX,wrappedShot } from './wrapped-timeline'
 import { clamp, ease } from './timeline'
 
 
@@ -12,6 +12,8 @@ function Table({heads,rows}:{heads:readonly string[];rows:readonly Row[]}){
     <tbody>{rows.map(([name,...values])=><tr key={name}><th scope="row">{name}</th>{values.map((value,i)=><td key={i}>{typeof value==='number'?n(value):value}</td>)}</tr>)}</tbody></table>
 }
 const pair=['','Crimm','Siman'],triplet=[...pair,'Combined']
+const combinedEntries=98_740
+const atLeast=(value:number)=>`${n(value)}+`
 function Metric({value,label}:{value:number|string;label:string}){
   return <div className="wrapped-metric"><strong>{typeof value==='number'?n(value):value}</strong><span>{label}</span></div>
 }
@@ -29,6 +31,8 @@ export function WrappedNotes(){
     {open&&<aside aria-label="Archive coverage and counting definitions">
       <p>Available August–December 2026 exports only. December is partial through December 16–17.</p>
       <p>Conversation entries include text and non-text or empty entries. Media counts classify entries, and one entry may represent more than one file. Matched words, phrases and nicknames count occurrences. Emoji variants are separate unless explicitly grouped.</p>
+      <p>The updated combined total comes from Crimm. The other plus-marked counts are minimums from the available archive.</p>
+      <p>Our five novels are an estimate using about {n(w.words.novel)} words per book.</p>
       <p>Displayed archive times have an unverified timezone. Recorded chat days and the owner-supplied Roblox Wrapped teamed-up days measure different things.</p>
       <button onClick={()=>setOpen(false)}>Close</button>
     </aside>}
@@ -44,8 +48,17 @@ function CussingCaption({time:t,reduced}:{time:number;reduced:boolean}){
       <h2>{title}</h2>{note&&<p>{note}</p>}
     </div>
   }
-  if(t<1.6)return <Reveal title="CHALLENGER APPROACHING..."/>
-  if(t<rounds[0].start)return <Reveal title="THE CUSSING CHAMPIONSHIP"/>
+  if(t<rounds[0].start){
+    const warning=t<championshipAt
+    const age=warning?t:t-championshipAt
+    const enter=ease(age/.24)
+    const leave=ease(((warning?championshipAt:rounds[0].start)-t)/.18)
+    const slide=reduced?0:18*(1-enter)
+    return <h2 className="arcade-intro" style={{opacity:leave,clipPath:reduced?undefined:`inset(0 ${50*(1-enter)}%)`}}>
+      <span style={{transform:`translateX(-${slide}%)`}}>{warning?'CHALLENGER':'THE CUSSING'}</span>{' '}
+      <strong style={{transform:`translateX(${slide}%)`}}>{warning?'APPROACHING...':'CHAMPIONSHIP'}</strong>
+    </h2>
+  }
   if(t>=emojiAt)return null
   if(t>=quietAt){
     const age=t-quietAt
@@ -98,33 +111,66 @@ export const WrappedView=memo(function WrappedView({time,reduced}:{time:number;r
     case 'intro':
       if(t<4)content=null
       else if(t<7)content=<Reveal title="IT STARTED WITH ONE MESSAGE."/>
-      else if(t<13)content=<Metric value={reduced?w.entries.Combined[2]:Math.max(1,Math.round(w.entries.Combined[2]*ease((t-7)/3.4)))} label="Conversation entries later..."/>
+      else if(t<13){
+        const count=reduced?1:ease((t-7)/3.4)
+        content=<Metric value={count===1?atLeast(combinedEntries):Math.max(1,Math.round(combinedEntries*count))} label="Conversation entries later..."/>
+      }
       else content=<Reveal title="TWO PROFESSIONAL YAPPERS"><p>OUR 2026 WRAPPED</p></Reveal>
       break
-    case 'platforms':
-      if(t<5.5)content=<Duo a={w.entries.Roblox[2]} b={w.entries.Instagram[2]} labels={['Roblox','Instagram']}/>
-      else if(t<12)content=<Reveal title={n(w.entries.Combined[2])+" COMBINED ENTRIES"} note={`Roblox ${w.platformShare[0]}% · Instagram ${w.platformShare[1]}%`}><Table heads={triplet} rows={Object.entries(w.entries).map(([key,row])=>[key,...row])}/></Reveal>
-      else content=<Reveal title={n(w.text.Total[2])+" ACTUAL TEXT MESSAGES"}><Table heads={triplet} rows={Object.entries(w.text).map(([key,row])=>[key,...row])}/></Reveal>
+    case 'platforms':{
+      const first=t<5.5
+      const age=first?t:t-5.5
+      const stop=first?5.5:15.4
+      const enter=ease(age/.5)
+      content=<div className="story-beat" style={{opacity:enter*ease((stop-t)/.42),
+        transform:reduced?undefined:`translateY(${(1-enter)*12}px)`}}>
+        {first?<Duo a={atLeast(w.entries.Roblox[2])} b={atLeast(w.entries.Instagram[2])} labels={['Roblox','Instagram']}/>
+          :<Metric value={atLeast(combinedEntries)} label="entries across both chats"/>}
+      </div>
       break
-    case 'novels':
-      if(t<6)content=<Reveal title="WE ACCIDENTALLY WROTE FIVE NOVELS"><Table heads={['','Words']} rows={Object.entries(w.words).slice(0,4)}/></Reveal>
-      else content=<Reveal title={`${n(w.words.combined)} WORDS`} note={`${n(w.words.characters)} text characters · Comparison uses ~${n(w.words.novel)} words per novel`}><p>Almost five novels’ worth of conversation.</p></Reveal>
+    }
+    case 'novels':{
+      const first=t<7
+      const enter=ease((first?t-.28:t-7)/.55)
+      content=<div className="story-beat" style={{opacity:enter*ease(((first?7:15)-t)/.5),
+        transform:reduced?undefined:`translateY(${(1-enter)*12}px)`}}>
+        {first?<h2>WE ACCIDENTALLY WROTE <span style={{opacity:ease((t-3.3)/.6)}}>FIVE NOVELS’ WORTH OF WORDS.</span></h2>
+          :<Metric value={atLeast(w.words.combined)} label="words between us"/>}
+      </div>
       break
+    }
     case 'cussing':content=<CussingCaption time={t} reduced={reduced}/>;break
     case 'emoji':{
       const {crimm,siman,ban,stamp,end}=emojiCues
       if(t<crimm){
         content=<div style={{opacity:ease(t/.62)*ease((crimm-t)/.4)}}>
-          <Reveal title="THE EMOJI BATTLE" note={n(w.emoji.hands)+' middle-finger variants combined'}>
-            <Duo a={w.emoji.Crimm[0][1]} b={w.emoji.Siman[0][1]} labels={['Crimm \u00b7 Crying','Siman \u00b7 middle finger']}/>
-          </Reveal>
+          <h2>THE EMOJI BATTLE</h2>
+          <div className="matchup">
+            {(['Crimm','Siman'] as const).map((person,i)=>{
+              const enter=ease((t-.85-i*.38)/.45)
+              return <div key={person} style={{opacity:enter,transform:reduced?undefined:`translateY(${(1-enter)*12}px)`}}>
+                {person}<span className="sr-only">{i?' middle finger':' crying'}</span>
+                <strong>{atLeast(w.emoji[person][0][1])}</strong>
+              </div>
+            })}
+          </div>
         </div>
       }else if(t<ban){
         const person=t<siman?'Crimm':'Siman'
         const age=t-(t<siman?crimm:siman)
-        content=<div style={{opacity:ease(age/.46)*ease((6-age)/.42)}}>
-          <Reveal title={person==='Crimm'?'CRIMM \u2014 SARCASTIC AHH CRY':'SIMAN \u2014 PROFESSIONAL DISRESPECTER'}/>
-          <ol className="sr-only">{w.emoji[person].map(([icon,value])=><li key={icon}>{emojiNames[icon]} {n(value)}</li>)}</ol>
+        const leave=ease(((person==='Crimm'?siman:ban)-t)/.42)
+        content=<div className="emoji-lineup" aria-label={person+"'s emoji lineup"} style={{opacity:ease(age/.48)*leave}}>
+          <ul>
+            {emojiLineupOrder.map(i=>{
+              const [icon,value]=w.emoji[person][i]
+              return <li key={icon} className={i===0?'featured':''}
+                style={{left:`${emojiLineupX[i]/4.8}%`,opacity:ease((age-i*.31)/.48)}}>
+                <span>{icon==='lightHand'?<>Middle finger<small>Light skin tone</small></>:emojiNames[icon]}</span>
+                <strong>{atLeast(value)}</strong>
+              </li>
+            })}
+          </ul>
+          <h2 style={{opacity:ease((age-.55)/.55)}}>{person==='Crimm'?'SARCASTIC AHH CRY':'PROFESSIONAL DISRESPECTER'}</h2>
         </div>
       }else{
         const land=ease((t-stamp+.22)/.22)

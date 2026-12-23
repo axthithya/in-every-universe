@@ -22,7 +22,11 @@ function field(p: Pixels,t:number,scale:number,brightness=1) {
     const sy=135+(y-135)*scale
     if(sx<0||sx>=480||sy<0||sy>=270) return
     p.box(sx,sy,bright?2:1,1,depth+1)
-    if(bright&&Math.sin(t*1.8+i)>.1) p.box(sx,sy-1,1,3,5)
+    if(bright)p.alpha(.5+.5*Math.sin(t*1.8+i),()=>{
+      p.box(sx,sy-2,1,5,5)
+      p.box(sx-2,sy,5,1,6)
+      p.box(sx,sy,1,1,8)
+    })
   }))
 }
 
@@ -84,6 +88,12 @@ export function approachCamera(t:number,m:number) {
 export function approach(p: Pixels,t:number,m:number) {
   const s=t-cut.approach
   const {x,y,r,zoom}=approachCamera(t,m)
+  // Keep the reading area clear as the first few stars appear at the margins.
+  if(s<2)p.alpha(.54*ease((t-2)/7)*(1-ease((s+1)/3)),()=>{
+    for(const {x,y,depth} of stars){
+      if(x<65||x>370||y<28||y>241)p.box(x,y+Math.sin(x+t*.35)*3*m,1,1,depth+1)
+    }
+  })
   field(p,Math.max(0,s)*m,1+.3*zoom,ease((s+.7)/2.6))
   p.alpha(ease((s+1.2)/2.8),()=>planet(p,x,y,r))
 
@@ -160,11 +170,19 @@ function galaxy(p:Pixels,x:number,y:number,r:number,tilt:number,time:number,m:nu
   const point=(a:number,b:number): Point=>[x+a*c-b*s,y+a*s+b*c]
   for(const {radius,angle,tone} of dust) {
     const [px,py]=point(Math.cos(angle+rotation)*r*radius,Math.sin(angle+rotation)*r*radius*.42)
-    p.box(px,py,featured&&radius<.32?2:1,1,tone)
+    if(px<0||px>=480||py<0||py>=270)continue
+    p.box(px,py,featured&&radius<.48?2:1,1,tone+1)
   }
-  const [a,b]=point(0,0)
-  p.oval(a,b,Math.max(2,r*.09),Math.max(1,r*.039),5)
-  p.box(a-1,b,3,1,7)
+  for(let i=0;i<3;i++){
+    const start=rotation+i*Math.PI*2/3
+    for(let j=0;j<64;j++){
+      const radius=j/80,theta=start+radius*5.45
+      const [px,py]=point(Math.cos(theta)*radius*r,Math.sin(theta)*radius*r*.42)
+      p.box(px,py,j<18?2:1,1,7-Math.floor(j/14))
+    }
+  }
+  p.oval(x,y,Math.max(2,r*.035),Math.max(1,r*.016),7)
+  p.box(x-1,y,3,1,8)
   for(let i=0;i<2;i++) {
     const angle=rotation*2+i*Math.PI+.6
     const [px,py]=point(Math.cos(angle)*r*.77,Math.sin(angle)*r*.34)
@@ -200,4 +218,10 @@ export function titleSky(p: Pixels,s:number,m:number) {
     galaxy(p,240,134,186,-.34,s-3,m,true)
     galaxy(p,413,70,32,.25,s,m)
   })
+  const settle=ease(s/2.5)
+  for(const side of [-1,1]){
+    const x=240+side*(175+55*(1-settle)*m)
+    const y=116-side*(48+22*(1-settle)*m+Math.sin(s)*2*m)
+    star(p,x,y,1,ease(s/.8)*(.72+.19*Math.sin(s*2+side)*m))
+  }
 }

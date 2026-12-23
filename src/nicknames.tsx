@@ -23,14 +23,23 @@ const species=[
   'Fucking rat','Stupid stinky rat','Rat boy','Rat fellow','Rude ass rat',
   'Multiple personality disorder rat','Little slender rat','Stupid dumb rat',
 ]
-const exchange=[
-  {at:0,sender:'Crimm',text:'chat gpt really had to leave all his other works and remember u some random dudes bday',typing:3},
-  {at:3.9,sender:'Crimm',text:'wow',typing:.28},
-  {at:5,sender:'Siman',text:'Random duded no bro you my best bro now',typing:2.1},
+const milestones=[
+  {platform:'Roblox', date:'September 4, 2026', at:cue.chat-.5, messages:[
+    {sender:'Siman',at:.4,typing:1.55,text:'oldie my best bro come onlineeeeeeee'},
+    {sender:'Crimm',at:2.4,typing:1.5,text:'woah\nshut up bro\nur soo fake'},
+    {sender:'Siman',at:4.4,typing:1.0,text:'I AM SORRY BEST BRO'},
+  ]},
+  {platform:'Instagram', date:'September 11, 2026', at:61.8, messages:[
+    {sender:'Siman',at:.4,typing:1.5,text:'I will come online alr but i will be eating so like'},
+    {sender:'Siman',at:2.2,typing:1.15,text:'Cover it up for me best bro'},
+  ]},
 ] as const
+const pulseTimes=milestones.map(({at,messages})=>{
+  const last=messages[messages.length-1]
+  return at+last.at+last.typing
+})
 const endLines=['Some names were jokes.','Some became habits.','Some were your way of showing affection.']
 const highlighted=[[6,7,8],[0,3,4,5],[1,2,9]]
-const bestBro=cue.chat+exchange[2].at+exchange[2].typing*(exchange[2].text.indexOf('best bro')+8)/exchange[2].text.length
 const stars=Array.from({length:105},(_,i)=>[seed(i+90)*480,seed(i+302)*212,i%3+2])
 const groupTime=(cue.universe-cue.map)/clusters.length
 const groupAt=(t:number)=>clamp(Math.floor((t-cue.map)/groupTime),0,clusters.length-1)
@@ -63,7 +72,12 @@ function web(p:Pixels,t:number,m:number,highlight:readonly number[]=[]){
     const a=i*2.4+.13*Math.sin(t*.24)*m
     const hub:Point=[240+Math.cos(a)*(157-32*pull),108+Math.sin(a)*(87-26*pull)]
     p.alpha(highlight.length?(highlight.includes(i)?1:.21):.45+pull*.5,()=>{
-      connect(p,center,hub,ease(age/.65),highlight.includes(i)?7:3)
+      const lit=highlight.includes(i)
+      connect(p,center,hub,ease(age/.65),lit?7:3)
+      if(lit&&m){
+        const travel=((t-cue.universe-2)/.9)%1
+        p.alpha(Math.sin(travel*Math.PI),()=>light(p,mix(240,hub[0],travel),mix(108,hub[1],travel),2))
+      }
       group.forEach((_,j)=>{
         const b=a+j*2.4
         const leaf:Point=[hub[0]+Math.cos(b)*(23+j*3),hub[1]+Math.sin(b)*(13+j*2)]
@@ -158,8 +172,10 @@ export function nicknameArt(p:Pixels,t:number,m:number){
     const zoom=mix(.71,1,ease((t-cue.return)/1.35))*m+(1-m)
     if(leaves>0)p.alpha(ease((t-cue.return)/.8)*leaves,()=>p.frame(
       ()=>web(p,cue.universe+2+(t-cue.return)*.45,m,highlighted[line]),240*(1-zoom),108*(1-zoom),zoom))
-    const glow=ease((t-bestBro)/.48)
-    p.alpha(ease((t-cue.return)/.4),()=>light(p,240,108,2+glow*2))
+    const anchor=ease((t-cue.bro)/.6)
+    const pulse=pulseTimes.reduce((strength,at)=>Math.max(strength,1-ease(Math.abs(t-at-.16)/.7)),0)
+    const breathe=Math.sin((t-cue.bro)*2.4)*.2*m
+    p.alpha(ease((t-cue.return)/.4),()=>light(p,240,108,2+anchor*(1+breathe)+pulse*(m?.65:.35)))
   }
 }
 export function NicknameCopy({time:t,reduced}:{time:number;reduced:boolean}){
@@ -212,18 +228,33 @@ export function NicknameCopy({time:t,reduced}:{time:number;reduced:boolean}){
   if(t<cue.bro)return <p className="names-bottom" style={{opacity:fade(t,cue.favourite,cue.bro,.65)}}>But out of everything you've ever called me, there's one that'll always be my favourite.</p>
   return <>
     <h2 className="names-best" style={{opacity:ease((t-cue.bro)/.55)}}>BEST BRO</h2>
-    {t>=cue.chat&&<section className="names-exchange" aria-label="Selected Instagram messages" style={{opacity:ease((t-cue.chat)/.75)}}>
-      <header>September 22, 2026 &middot; Instagram</header>
-      {exchange.filter(message=>t>=cue.chat+message.at).map(message=>{
-        const age=t-cue.chat-message.at
-        const shown=reduced?message.text.length:Math.floor(message.text.length*clamp(age/message.typing))
-        return <article key={message.at} style={{opacity:ease(age/.28)}}>
-          <p className="chapter-speaker">{message.sender}</p>
-          <p className="names-line"><span className="sr-only">{message.text}</span>
-            <span aria-hidden="true">{message.text.slice(0,shown)}<span className="pending">{message.text.slice(shown)}</span></span>
-          </p>
-        </article>
-      })}
-    </section>}
+    <div className="best-bro-panels">
+      {milestones.map(({platform,date,at,messages})=>t<at?null:
+        <section key={platform} className="best-bro-panel" data-platform={platform}
+          aria-label={`First best bro on ${platform}`} style={{opacity:ease((t-at)/.6)}}>
+          <header>{date} &middot; {platform}</header>
+          <h3>First best bro on {platform}</h3>
+          {messages.map(message=>{
+            const age=t-at-message.at
+            const shown=reduced?message.text.length:Math.floor(message.text.length*clamp(age/message.typing+1e-9))
+            const visible=message.text.slice(0,shown)
+            const highlight=visible.match(/best bro/i)
+            const enter=ease(age/.32)
+            return <article key={message.at} data-sender={message.sender} aria-hidden={age<0}
+              style={{visibility:age<0?'hidden':undefined,opacity:enter,transform:reduced?undefined:`translateY(${(1-enter)*6}px)`}}>
+              <p className="chapter-speaker">{message.sender}</p>
+              <p className="best-bro-message"><span className="sr-only">{message.text}</span>
+                <span aria-hidden="true">{highlight?<>
+                  {visible.slice(0,highlight.index)}<mark>{highlight[0]}</mark>{visible.slice(highlight.index!+8)}
+                </>:visible}<span className="pending">{message.text.slice(shown)}</span></span>
+              </p>
+            </article>
+          })}
+        </section>
+      )}
+    </div>
+    {t>=66&&<p className="best-bro-caption" style={{opacity:ease((t-66)/.75)}}>
+      From Roblox... to Instagram.<br/>You kept making it stick.
+    </p>}
   </>
 }

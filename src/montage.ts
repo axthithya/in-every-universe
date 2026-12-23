@@ -15,6 +15,7 @@ const hair = [
 ] as const
 
 interface Pose {
+  motion?:number
   bend?: number
   turn?: number
   near?: Point
@@ -29,6 +30,7 @@ export function person(p: Pixels,x: number,y: number,id: number,scale: number,fl
   const {bend=0,turn=1,near=[10,23],far=[-8,24],feet=[[-4,36],[5,36]],seated=false,silhouette=false}=pose
   const coat=silhouette?2:id===0?4:5
   const trim=silhouette?4:id===0?7:6
+  const phase=pose.motion??0
   p.frame(()=>{
     const arm=(from: Point,to: Point,c: number)=>{
       const elbow: Point=[mix(from[0],to[0],.55)+bend,mix(from[1],to[1],.55)+2]
@@ -39,15 +41,20 @@ export function person(p: Pixels,x: number,y: number,id: number,scale: number,fl
       const knee: Point=seated?[end[0]-2,27]:[end[0]*.7,30]
       p.line([bend,24],knee,c,4);p.line(knee,end,c,3)
       p.box(end[0]-1,end[1],6,2,silhouette?4:5)
+      if(!silhouette)p.box(end[0]-1,end[1]+2,6,1,7)
     }
     arm([bend-5,15],far,Math.max(1,coat-1))
     leg(feet[1],silhouette?1:2);leg(feet[0],silhouette?2:3)
     p.poly([[bend-5,13],[bend+5,13],[bend+7,18],[bend+5,25],[bend-6,25],[bend-7,20]],coat)
     if(id===0) {
+      const lift=Math.sin(phase)*2
+      if(!silhouette)p.poly([[bend-3,14],[bend-12,13+lift],[bend-19,16+lift],[bend-16,17+lift],[bend-18,20+lift],[bend-11,16+lift],[bend-4,18]],6)
       p.box(bend-5,14,10,2,silhouette?6:trim)
       p.poly([[bend-3,15],[bend,15],[bend-3,23],[bend-6,21]],trim)
     } else {
+      p.poly([[bend-6,14],[bend-8,10],[bend-3,12],[bend+3,13],[bend,17]],silhouette?2:4)
       p.box(bend-1,17,2,7,trim);p.box(bend-5,22,10,1,trim)
+      if(!silhouette)p.box(bend+2,18,3,1,7)
     }
     p.frame(()=>{
       if(id===0) {
@@ -55,6 +62,16 @@ export function person(p: Pixels,x: number,y: number,id: number,scale: number,fl
         p.box(-10,4,3,1,silhouette?5:6)
       }
       p.sprite(hair[id],-7,0)
+      if(!silhouette){
+        const blink=phase!==0&&Math.sin(phase*.53+id)>.992
+        p.box(-2,6,7,3,7)
+        for(const eye of [-1,3])p.box(eye,7,1,blink?1:2,1)
+        p.box(1,10,2,1,4)
+        p.box(-4,2,4,1,6)
+        p.box(-5,3,2,1,6)
+        if(id===0)p.box(-6,5,2,2,8)
+        else p.poly([[-4,3],[4,3],[1,6],[1,4],[-3,6]],4)
+      }
       if(silhouette) {
         if(id===0) {
           p.poly([[-6,3],[-3,1],[3,1],[6,4],[6,6],[7,7],[5,8],[4,10],[2,11],[-3,11],[-4,13],[-6,11]],2)
@@ -64,14 +81,18 @@ export function person(p: Pixels,x: number,y: number,id: number,scale: number,fl
           p.box(6,7,1,2,5)
         }
       }
-    },bend,1,turn,1)
+    },bend,1+Math.sin(phase*.62)*.5,turn,1)
     arm([bend+4,15],near,coat)
   },x,y,flip*scale,scale)
 }
 
 function horse(p: Pixels,x: number,y: number,id: number,phase: number,size: number) {
   const gait=Math.sin(phase), bob=Math.round(Math.cos(phase*2)*2)
-  p.oval(x-5,y+41,47*size,4,2)
+  p.oval(x-5,y+42*size,47*size,4,2)
+  for(let i=0;i<9;i++){
+    const age=(phase/6.28+i/9)%1
+    p.alpha(.6*(1-age),()=>p.box(x-size*(24+age*42),y+size*(42-Math.sin(age*Math.PI)*(3+i%6)),2+i%3,1,6))
+  }
   p.frame(()=>{
     const leg=(hip: Point,swing: number,c: number)=>{
       const knee: Point=[hip[0]+swing*.52+3,28-Math.abs(swing)*.13]
@@ -89,7 +110,10 @@ function horse(p: Pixels,x: number,y: number,id: number,phase: number,size: numb
     p.poly([[-35,-2],[-44,3],[-55,13+gait*6],[-53,19+gait*5],[-44,14],[-34,8]],2)
     leg([-25,12],gait*18,coat);leg([18,13],-gait*18,coat)
     p.poly([[-20,-9],[5,-9],[8,3],[-16,7]],3);p.box(-17,4,20,1,6)
-    person(p,-7,-40,id,1.12,1,{bend:3,near:[17,19],far:[12,19],seated:true,feet:[[10,43],[6,40]]})
+    p.line([35,-25],[43,-14],2,2)
+    p.line([42,-13],[49,-16],6)
+    p.box(47,-18,2,1,1)
+    person(p,-7,-40,id,1.12,1,{motion:phase,bend:3+gait,near:[17,19],far:[12,19],seated:true,feet:[[10,43],[6,40]]})
     p.line([12,-18],[43,-15],3)
   },x,y+bob,size)
 }
@@ -109,6 +133,8 @@ function pine(p: Pixels,x:number,y:number,h:number,c:number) {
 
 export function riding(p: Pixels,t: number,m: number) {
   p.box(0,0,480,270,2)
+  for(let i=0;i<49;i++)p.box(seed(i+30)*480,seed(i)*101,1,1,i%3?3:5)
+  p.alpha(.32,()=>p.oval(362,67,40,40,3))
   p.oval(362,67,29,29,6)
   p.oval(371,60,28,27,2)
   clouds(p,318-t*m*2,88,122,3)
@@ -126,8 +152,8 @@ export function riding(p: Pixels,t: number,m: number) {
     const y=210+seed(i+90)*53
     p.box(x,y,2+i%8,1,y>242?2:3)
   }
-  horse(p,274+t*m*11,155,1,t*m*9+2,1.28)
-  horse(p,135+t*m*13,169,0,t*m*9,1.48)
+  horse(p,274+t*m*11,155,1,t*m*8.1+2,1.28)
+  horse(p,135+(t*10+ease((t-1.7)/2.5)*29)*m,169,0,t*m*8.5,1.48)
   for(const [x,y,h] of [[11,270,104],[55,283,64],[470,273,97]]) {
     const shift=(x+24-t*m*17+516)%516-24
     pine(p,shift,y,h,1)
@@ -154,6 +180,10 @@ function arches(p: Pixels) {
 }
 export function dance(p: Pixels,t:number,m:number) {
   arches(p)
+  for(const x of [104,188,272,356]){
+    const target=225+Math.sin(t*m*1.7+x)*36
+    p.alpha(.11,()=>p.poly([[x-4,47],[x+4,47],[target+55,209],[target-55,209]],6))
+  }
   for(let x=0;x<481;x+=3) {
     const y=43+Math.sin(x*Math.PI/160)**2*18
     p.box(x,y,3,1,3)
@@ -161,13 +191,15 @@ export function dance(p: Pixels,t:number,m:number) {
   }
   p.oval(231,208,88,19,5);p.oval(231,207,75,12,4)
   p.box(328,190,68,5,5);p.box(333,195,5,26,2);p.box(387,195,5,26,2)
-  person(p,360,148,1,1.85,-1,{bend:2,near:[10,27],far:[5,22],seated:true,feet:[[11,39],[15,39]]})
+  const clap=ease((t-1.1)/.5)*m
+  const reach=Math.abs(Math.sin(t*7.5))*5*clap
+  person(p,360,148,1,1.85,-1,{motion:t*4*m,bend:2+clap,near:[10+reach,27-12*clap],far:[5+5*clap,22-7*clap-reach],seated:true,feet:[[11,39],[15,39]]})
   const step=t*m*5.1, turn=Math.cos(step*.53), arc=Math.sin(step)
   const x=220+22*Math.sin(step*.37)
   const y=130-Math.abs(arc)*5
   p.oval(x,217,27,4,3)
   person(p,x,y,0,2.3,turn<0?-1:1,{
-    turn:.53+Math.abs(turn)*.47,bend:arc*2,
+    motion:step,turn:.53+Math.abs(turn)*.47,bend:arc*2,
     near:[13+arc*5,8-8*Math.cos(step)],far:[-13,-2+12*Math.sin(step+.9)],
     feet:[[-6-arc*3,36],[9+arc*4,32+4*Math.cos(step)]],
   })
@@ -181,7 +213,7 @@ function board(p: Pixels,x:number,y:number,id:number,motion:number,flip:number,t
   p.oval(x-13,y+5+tilt,3,3,2);p.oval(x+14,y+5-tilt,3,3,2)
   p.box(x-14,y+5+tilt,2,1,6);p.box(x+13,y+5-tilt,2,1,6)
   person(p,x,y-66,id,1.87,flip,{
-    bend:3,near:[13,19-tilt],far:[-13,21+tilt],feet:[[-7,35],[8,35]],
+    motion:motion*.18,bend:3+motion*.09,near:[13,19-tilt-motion*.33],far:[-13,21+tilt-motion*.34],feet:[[-7,35+tilt*.2],[8,35-tilt*.2]],
   })
 }
 export function skate(p: Pixels,t:number,m:number) {
@@ -233,6 +265,7 @@ export function sunrise(p: Pixels,t:number,m:number) {
   p.box(0,77,480,80,3)
   p.box(0,115,480,46,4)
   const sunY=128-ease(t/5)*(m?22:14)
+  p.alpha(.2,()=>p.oval(240,sunY,55,55,6))
   p.oval(240,sunY,38,38,7)
   p.oval(240,sunY,31,31,8)
   for(let i=0;i<6;i++) p.box(204+i*2,sunY+14+i*3,73-i*4,1,5)
@@ -240,6 +273,10 @@ export function sunrise(p: Pixels,t:number,m:number) {
   p.poly([[0,157],[51,121],[105,132],[146,123],[186,146],[230,150],[255,149],[318,125],[355,131],[414,119],[480,149],[480,270],[0,270]],3)
   p.poly([[0,159],[83,150],[146,143],[222,152],[274,152],[347,144],[409,152],[480,147],[480,233],[0,233]],4)
   p.box(0,160,480,72,3)
+  for(let i=0;i<23;i++){
+    const radius=6+i*.7+Math.sin(i*3+t*m*2)*5
+    p.box(240-radius+Math.sin(i+t*m)*6,161+i*2,radius*2,1,i%3?5:7)
+  }
   for(let i=0;i<56;i++){
     const y=161+seed(i+4)*55, x=176+seed(i+39)*125
     p.box(x+(Math.sin(t*m*3+i)*5),y,3+i%23,1,i%5===0?7:5)

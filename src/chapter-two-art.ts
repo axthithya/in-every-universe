@@ -74,7 +74,8 @@ function reflections(p:Pixels,t:number,m:number,focus:number) {
     const depth=i/9
     const span=34+depth*257
     const tall=25+depth*110
-    const broken=ease((dissolve-depth*.32)/.62)
+    const fracture=(dissolve-depth*.38)/.55
+    const broken=ease(fracture)
     const intact=1-broken
     const shift=drift*(.3+depth*.76)
     const left=center+shift-span,right=center+shift+span
@@ -96,22 +97,36 @@ function reflections(p:Pixels,t:number,m:number,focus:number) {
         sunflower(p,(x+far)/2,123+tall*.42,flowerScale,Math.sin(t*.8+i)*m,0,true)
         const glint=(t*.28+i*.171)%1
         p.alpha(Math.sin(glint*Math.PI)*.52,()=>p.line([far,top+glint*tall],[x,top+glint*tall+edge],7))
+        if(fracture>0&&m){
+          const crack:Point=[(x+far)/2,120-tall*.26]
+          p.alpha(1-ease(fracture/.46),()=>{
+            p.line([far,120-tall*.73],crack,7)
+            p.line(crack,[x,120+tall*.38],8)
+            p.line(crack,[far,120+tall*.07],6)
+          })
+        }
       }
     })
-    if(broken>0&&broken<1){
-      for(const side of [-1,1])for(let k=0;k<4;k++){
-        const x=center+side*(span+broken*(20+k*11)*m)
-        const y=mix(top,bottom,k/3)+broken*(k-1)*12*m
-        p.alpha((1-broken)*.7,()=>{
-          p.poly([[x,y],[x-side*(12+depth*10),y+6],[x-side*4,y+16]],4)
-          p.line([x,y],[x-side*8,y+6],6)
+    if(m&&broken>0&&broken<1){
+      for(const side of [-1,1])for(let k=0;k<7;k++){
+        const key=i*17+k+side*7
+        const x=center+shift+side*(span-edge+broken*(18+seed(key)*64))
+        const y=mix(top,bottom,(k+.5)/7)+broken*((k-3)*9-27+67*broken)
+        const a=side*(seed(key+77)*4+broken*3)
+        const r=(5+depth*8)*(.5+seed(key+23))
+        const dx=Math.cos(a)*r,dy=Math.sin(a)*r
+        const tip:Point=[x+dx,y+dy],base:Point=[x-dx,y-dy]
+        p.alpha(Math.sin(Math.PI*Math.sqrt(broken)),()=>{
+          p.poly([tip,base,[x-dy*.66,y+dx*.66]],3+k%3)
+          p.line(tip,base,Math.abs(Math.sin(a))>.92?8:5)
         })
       }
     }
   }
   p.alpha(.45+.3*dissolve,()=>p.oval(center,182,51,7,3))
   const glow=ease((dissolve-.68)/.32)
-  p.alpha(glow*.16,()=>p.oval(center,83,43,39,gold.ember))
+  const pulse=Math.sin(t*3)*m
+  p.alpha(glow*.16,()=>p.oval(center,83,43+pulse*3,39+pulse*3,gold.ember))
   p.alpha(glow*.18,()=>p.oval(center,83,31,28,gold.trail))
   sunflower(p,center,178,1.12,Math.sin(t*.7)*1.25*m)
   p.alpha(glow*.68,()=>{
@@ -219,7 +234,23 @@ function display(p:Pixels,screen:Screen,keyboard:number,phoneWeight:number,draw:
   p.ctx.restore()
 }
 
+function layoutMessages(ctx:CanvasRenderingContext2D){
+  return conversations[0].lines.map(message=>{
+    const rows:string[]=[]
+    let row=''
+    for(const word of message.text.split(' ')){
+      const next=row?row+' '+word:word
+      if(row&&ctx.measureText(next).width>139){rows.push(row);row=word}
+      else row=next
+    }
+    rows.push(row)
+    const bubbleWidth=Math.ceil(Math.max(...rows.map(text=>ctx.measureText(text).width)))+20
+    return {message,rows,bubbleWidth,bubbleHeight:rows.length*17+10}
+  })
+}
+let bubbles:ReturnType<typeof layoutMessages>|undefined
 function scrolling(p:Pixels,ctx:CanvasRenderingContext2D,t:number,m:number,[x,y,w,h]:Screen,opacity:number) {
+  if(opacity<=0)return
   const age=Math.max(0,t-beats.phone-1.13)*m
   p.alpha(opacity,()=>p.box(0,0,width,height,2))
   ctx.save()
@@ -239,18 +270,11 @@ function scrolling(p:Pixels,ctx:CanvasRenderingContext2D,t:number,m:number,[x,y,
   ctx.beginPath();ctx.rect(0,66,192,426);ctx.clip()
   ctx.font='15px system-ui'
   let top=72-age*age*23
-  for(const message of conversations[0].lines){
-    const rows:string[]=[]
-    let row=''
-    for(const word of message.text.split(' ')){
-      const next=row?row+' '+word:word
-      if(row&&ctx.measureText(next).width>139){rows.push(row);row=word}
-      else row=next
-    }
-    rows.push(row)
+  bubbles??=layoutMessages(ctx)
+  for(const {message,rows,bubbleWidth,bubbleHeight} of bubbles){
+    if(top>492)break
+    if(top+bubbleHeight<66){top+=bubbleHeight+5;continue}
     const outgoing=message.sender==='Crimm'
-    const bubbleWidth=Math.ceil(Math.max(...rows.map(text=>ctx.measureText(text).width)))+20
-    const bubbleHeight=rows.length*17+10
     const left=outgoing?184-bubbleWidth:8
     ctx.fillStyle=outgoing?'#505050':'#303030'
     ctx.beginPath()
@@ -279,7 +303,7 @@ export function renderChapterTwo(p:Pixels,text:CanvasRenderingContext2D,t:number
     const target=screenMix(laptop,phone,morph)
     const screen=screenMix(target,full,focus)
     display(p,screen,(1-focus)*(1-morph),morph,()=>{
-      const fade=ease(morph/.6)
+      const fade=ease((morph-.42)/.53)
       p.box(0,0,width,height,1)
       if(fade<1){
         // Keep the laptop image at a fixed size while the device narrows around it.
@@ -288,7 +312,7 @@ export function renderChapterTwo(p:Pixels,text:CanvasRenderingContext2D,t:number
         p.alpha(1-fade,()=>p.frame(()=>reflections(p,t,m,focus),
           width*(1-scaleX)/2,height*(1-scaleY)/2,scaleX,scaleY))
       }
-      if(fade>0)scrolling(p,text,t,m,screen,fade)
+      if(fade>0)scrolling(p,text,t,m,[240-phone[2]/2,screen[1],phone[2],screen[3]],fade)
     })
     if(shot==='laptop')p.alpha(1-ease((t-beats.laptop)/.85),()=>p.box(0,0,width,height,0))
   } else if(shot==='phone'){

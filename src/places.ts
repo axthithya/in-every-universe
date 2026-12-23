@@ -30,6 +30,10 @@ function house(p:Pixels,x:number,y:number,w:number,h:number,roof:boolean,tone:nu
 function town(p:Pixels,side:number,t:number) {
   p.box(-15,-25,270,300,2)
   const moonX=side?203:66
+  for(let i=0;i<44;i++){
+    const x=seed(41+i+side*47)*240,y=seed(i+73)*109
+    if(Math.hypot(x-moonX,y-34)>20)p.alpha(.54+.36*Math.sin(i+t*2),()=>p.box(x,y,1,1,5))
+  }
   p.oval(moonX,34,17,17,5)
   p.oval(moonX+6,31,14,14,2)
   cloud(p,46+t*3,79,105)
@@ -65,12 +69,39 @@ function town(p:Pixels,side:number,t:number) {
     p.box(89,198,57,2,2)
     for(let x=92;x<144;x+=5) p.box(x,195,2,3,3)
   }
-  p.box(110,174,23,15,2);p.box(112,176,19,11,7)
+  for(let r=3;r>0;r--)p.alpha(.07,()=>p.oval(122,181,11+r*5,6+r*4,8))
+  p.box(110,174,23,15,2);p.box(112,176,19,11,8)
+  p.poly([[112,176],[116,176],[114,183],[116,187],[112,187]],6)
+  p.poly([[131,176],[127,176],[129,183],[127,187],[131,187]],6)
   p.box(121,176,2,11,4);p.box(111,187,21,2,5)
   p.poly([[0,233],[58,224],[107,233],[177,219],[240,226],[240,270],[0,270]],1)
   for(let i=0;i<19;i++) p.box(seed(i+53)*240,236+seed(i+17)*34,2+i%7,1,2)
 }
 
+const digits:Record<string,number[]>={
+  '0':[7,5,5,5,7],'1':[2,6,2,2,7],'5':[7,4,7,1,7],'6':[7,4,7,5,7],
+}
+export const roomTimes=['10:56','11:11']
+function wallClock(p:Pixels,side:number,t:number){
+  const x=side?71:175
+  p.box(x-23,81,46,19,2)
+  p.box(x-23,79,46,19,5)
+  p.box(x-22,80,44,17,1)
+  let left=x-18
+  for(const digit of roomTimes[side]){
+    if(digit===':'){
+      p.alpha(.72+.28*Math.cos(t*Math.PI*2),()=>{
+        p.box(left,86,2,2,8);p.box(left,90,2,2,8)
+      })
+      left+=5
+      continue
+    }
+    digits[digit].forEach((mask,row)=>{
+      for(let col=0;col<3;col++)if(mask&(4>>col))p.box(left+col*2,84+row*2,2,2,8)
+    })
+    left+=8
+  }
+}
 function room(p:Pixels,side:number,s:number,m:number) {
   p.box(-25,-30,290,330,2)
   p.box(0,37,240,154,3)
@@ -78,6 +109,8 @@ function room(p:Pixels,side:number,s:number,m:number) {
   for(let y=213;y<270;y+=12) p.box(0,y,240,1,2)
   const x=side?166:25
   p.box(x-5,59,53,68,1);p.box(x,64,43,57,2)
+  p.oval(x+31,77,7,7,7);p.oval(x+34,75,6,6,2)
+  for(let i=0;i<12;i++)p.box(x+seed(i)*39,66+seed(i+5)*28,1,1,5)
   p.poly([[x,108],[x+10,96],[x+25,106],[x+36,88],[x+43,97],[x+43,121],[x,121]],4)
   if(!side) for(let i=0;i<4;i++) p.box(x+i*11,97+seed(i)*13,10,25,3)
   p.box(x+21,64,2,57,1);p.box(x,90,43,2,1);p.box(x-6,123,55,3,5)
@@ -85,12 +118,19 @@ function room(p:Pixels,side:number,s:number,m:number) {
   const drift=Math.sin(s*m*2)*3
   p.poly([[x-4,57],[x+12,57],[x+8+drift,90],[x+15+drift,126],[x-5,128]],4)
   p.line([x+4,58],[x+5+drift,124],3)
-  p.box(side?62:166,80,19,20,2)
-  p.box(side?64:168,82,15,16,4)
-  p.line([side?66:170,93],[side?75:179,86],6)
+  const pool=side?52:183
+  p.alpha(.22,()=>p.poly([[x+9,125],[x+42,125],[pool+40,229],[pool-39,229]],5))
+  for(let i=0;i<14;i++){
+    const u=(seed(i)+s*.13*m)%1
+    p.box(mix(x+23,pool,u)+seed(i+48)*29-15,125+u*76,1,1,5)
+  }
+  wallClock(p,side,s*m)
   p.poly([[36,178],[188,178],[201,187],[28,187]],5)
   p.box(28,187,173,7,3);p.box(37,194,8,48,3);p.box(185,194,7,48,3)
   p.box(53,169,14,8,3);p.box(57,164,10,4,4)
+  p.oval(176,169,5,5,6);p.oval(176,169,3,3,3)
+  p.box(162,164,12,14,6);p.box(163,165,10,2,2)
+  for(let i=0;i<8;i++)p.box(168+Math.sin(s*m*3+i*.62)*2,161-i*2,2,2,i<4?5:4)
   const screen=122, top=141-12*ease(s/1.3)
   const lit=ease((s-1.15)/.7)
   p.alpha(lit*.72,()=>{
@@ -213,6 +253,16 @@ export function arena(p:Pixels,s:number,m:number) {
   p.poly([[164,209],[164,123],[176,106],[197,92],[224,79],[256,79],[283,92],[304,107],[316,123],[316,209]],3)
   p.oval(240,157,55,63,6);p.oval(240,157,49,57,2)
   p.oval(240,157,43,51,4);p.oval(240,157,38,46,1)
+  const charge=ease((s-2)/2.65)
+  p.alpha(charge,()=>{
+    for(let i=0;i<48;i++){
+      const angle=i*2.4+s*.55*m
+      const r=(seed(i+23)+s*(.25+charge*.4)*m)%1
+      const dx=Math.cos(angle)*36,dy=Math.sin(angle)*44
+      const tail=r*(1-.29*charge)
+      p.line([240+dx*tail,157+dy*tail],[240+dx*r,157+dy*r],3+i%4)
+    }
+  })
   for(let i=0;i<40;i++){
     const a=i*Math.PI/20
     const level=4+((i+Math.floor(s*m*10))%10<3?3:0)

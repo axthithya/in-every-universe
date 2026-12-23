@@ -1,3 +1,4 @@
+export const championshipAt=1.65
 export const rounds=[
   {start:3.5,attack:5.6,reply:7.25,ko:11.1,end:13.5,weak:'DUMMY',win:'SIMAN WINS'},
   {start:13.5,attack:15.6,reply:17,ko:21.05,end:23.5,weak:'CLOWN',win:'SIMAN WINS AGAIN'},

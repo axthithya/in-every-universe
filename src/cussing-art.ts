@@ -1,6 +1,6 @@
 import { Pixels,mix,seed } from './pixels'
 import { clamp,ease } from './timeline'
-import { attacks,emojiAt,fractureAt,quietAt,ratSigns,rounds,winnerAt } from './cussing-cues'
+import { attacks,championshipAt,emojiAt,fractureAt,quietAt,ratSigns,rounds,winnerAt } from './cussing-cues'
 import { drawIcon } from './wrapped-icons'
 
 const typeCache=new Map<string,HTMLCanvasElement>()
@@ -24,33 +24,49 @@ function type(p:Pixels,label:string,x:number,y:number,size:number,tone='#f4f4f4'
 function angel(p:Pixels,x:number,y:number,scale:number,phase:number,coronation=0){
   p.frame(()=>{
     for(const side of [-1,1]){
-      const tip=13+Math.sin(phase)*3
+      const tip=14+Math.sin(phase)*4
       for(let i=0;i<4;i++){
-        const w=26-i*3
-        p.poly([[side*5,-3],[side*w,-tip+i*4],[side*(w-3),-tip+6+i*4],[side*6,8]],7-i%2)
+        const w=26-i*3, y=-tip+i*5
+        p.poly([[side*5,-3],[side*w,y],[side*(w-3),y+6],[side*6,9]],7-i%2)
+        p.line([side*8,i*2],[side*(w-1),y+1],8)
       }
     }
     p.poly([[-5,-1],[5,-1],[10,13],[0,16],[-10,13]],8)
-    p.box(-4,4,9,2,5)
+    p.poly([[-4,5],[-1,6],[-4,14],[-7,13]],7)
+    p.box(-5,4,11,2,5);p.box(-1,4,3,2,7)
     p.oval(0,-7,9,9,5);p.oval(-1,-6,7,6,8)
-    p.box(-6,-8,2,3,1);p.box(1,-8,2,3,1)
+    p.poly([[-8,-9],[-6,-13],[4,-14],[7,-6],[1,-11],[-3,-9],[-2,-11]],5)
+    const blink=Math.cos(phase*.4+2)>.994
+    for(const eye of [-6,1])p.box(eye,blink?-6:-8,2,blink?1:3,1)
     p.box(-3,-3,3,1,3)
-    p.oval(0,-21,10,3,8);p.oval(0,-21,7,1,1)
+    p.alpha(1-coronation,()=>{
+      const y=-21+Math.sin(phase*.6)
+      p.oval(0,y,10,3,8);p.oval(0,y,7,1,1)
+      p.box(-7,y-4,1,5,8)
+    })
     if(coronation>0){
       const top=-16-(1-coronation)*26
       p.poly([[-7,top],[-8,top-8],[-4,top-4],[0,top-11],[4,top-4],[8,top-8],[7,top]],8)
       p.box(-6,top,12,1,4)
+      p.oval(0,top-4,2,2,5);p.box(0,top-5,1,2,8)
     }
   },x,y,scale)
 }
 export function rat(p:Pixels,x:number,y:number,s:number,step:number,tall=false){
   p.frame(()=>{
     const h=tall?21:10
-    p.line([-8,-3],[-16,-2-step],5,2);p.line([-16,-2-step],[-20,-6-step],5)
+    p.line([-8,-3],[-16,-2-step],5,2);p.line([-16,-2-step],[-21,-8-step],5)
+    p.line([-21,-8-step],[-24,-7-step*2],6)
     p.oval(-3,-6,10,6,5)
+    p.oval(-5,-8,6,3,6);p.oval(-7,-5,5,4,5)
     p.box(1,-h,6,h-3,6)
     p.oval(5,-h,7,5,7);p.oval(2,-h-5,3,3,6)
-    p.box(6,-h-2,2,2,1);p.box(11,-h+1,2,1,8)
+    p.oval(2,-h-5,2,2,4);p.box(1,-h-7,3,1,7)
+    p.oval(9,-h+2,4,2,8)
+    p.box(6,-h-2,3,3,1);p.box(6,-h-2,1,1,8)
+    p.box(12,-h,2,2,3)
+    p.line([10,-h+2],[15,-h+3],6)
+    p.line([9,-h+3],[13,-h+5],6)
     p.box(-8+step,0,5,2,7);p.box(3-step,0,4,2,7)
 
   },x,y,s)
@@ -103,14 +119,25 @@ function sparks(p:Pixels,x:number,y:number,age:number,m:number,count=13){
   if(age<0||age>.5)return
   p.alpha(1-age*2,()=>{
     for(let i=0;i<count;i++){
-      const a=i*2.4,r=4+age*76*m
-      p.box(x+Math.cos(a)*r,y+Math.sin(a)*r*.75,1+i%3,2,7+i%2)
+      const a=i*2.4,r=4+ease(age/.42)*(25+seed(i)*24)*m
+      const dx=Math.cos(a),dy=Math.sin(a)*.75
+      const tail=r-Math.min(r,12*(1-age*2))*m
+      p.line([x+dx*tail,y+dy*tail],[x+dx*r,y+dy*r],7+i%2,1+i%2)
     }
   })
 }
 function arena(p:Pixels){
   p.box(24,13,432,156,4);p.box(27,16,426,150,2);p.box(30,19,420,144,1)
-  for(let y=54;y<162;y+=9)p.box(31,y,418,1,2)
+  for(let y=54;y<134;y+=9)p.box(31,y,418,1,2)
+  for(const side of [-1,1]){
+    const x=240+side*145
+    p.alpha(.45,()=>p.poly([[x-11,47],[x+11,47],[x+58,132],[x-58,132]],2))
+    for(let i=-2;i<=2;i++)p.box(x+i*6,47,4,2,5)
+  }
+  p.box(31,132,418,31,2)
+  for(let i=-6;i<=6;i++)p.line([240+i*26,132],[240+i*34,162],3)
+  for(const y of [132,138,158])p.box(31,y,418,1,3)
+  for(const x of [94,378])p.oval(x,142,33,4,1)
   p.box(33,149,414,2,4)
 }
 function health(p:Pixels,x:number,w:number,value:number,tone:number,y=36){
@@ -142,7 +169,8 @@ function roundArt(p:Pixels,t:number,m:number,index:number){
     angel(p,378,108+shake+Math.sin(t*3)*3*m,1.54+(boss?.68*ease(elapsed/.65):0),t*5*m)
   }
   const out=ease((t-cue.ko)/.63)*m
-  const recoil=builtDamage>0?Math.sin((t-hit)*42)*3*m:0
+  const impact=(t-hit)%(index===0?.49:.35)
+  const recoil=builtDamage>0&&!ko?-Math.sin(Math.PI*clamp(impact/.23))*6*m:0
   const push=index===1?(14*ease((elapsed-2.28)/.6)+88*ease((elapsed-3.63)/.42))*m:0
   const dodge=boss&&!ko?Math.sin(elapsed*10)*26*m:0
   const cx=91+recoil+dodge-push-(index===1?37*out:0)
@@ -258,6 +286,22 @@ export function cussingArt(p:Pixels,t:number,m:number){
         type(p,'CRIMM',106,27,10);type(p,'SIMAN',374,27,10)
         rat(p,91,136,1.86,0);angel(p,378,108,1.54,t*5*m)
         drawIcon(p,'star',110,68,.56+.22*Math.sin(t*8)*m)
+        const impact=t-championshipAt
+        for(const side of [-1,1]){
+          const distance=24+53*(1-ease((impact+.52)/.52))*m
+          p.alpha(ease((t-.8)/.2)*ease(-impact/.14),()=>{
+            for(let i=0;i<3;i++){
+              const x=240+side*(distance+i*12)
+              for(const dy of [-10,10])p.line([x+side*7,90+dy],[x,90],8-i,3)
+            }
+          })
+        }
+        if(impact>=0){
+          p.alpha(ease((rounds[0].start-t)/.22),()=>{
+            type(p,'VS',240,90,28+12*(1-ease(impact/.2))*m)
+            if(m&&impact<.5)sparks(p,240,90,impact,m,22)
+          })
+        }
       }
     })
     return

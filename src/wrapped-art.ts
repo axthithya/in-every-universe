@@ -2,8 +2,8 @@ import { nicknameArt } from './nicknames'
 import { cussingArt } from './cussing-art'
 import { Pixels,mix,seed } from './pixels'
 import { ease,clamp } from './timeline'
-import { wrapped as w,awards,number } from './wrapped-data'
-import { emojiCues,nicknameCues,wrappedCuts,wrappedShot,type WrappedShot } from './wrapped-timeline'
+import { wrapped as w,awards } from './wrapped-data'
+import { emojiCues,emojiLineupX,nicknameCues,wrappedCuts,wrappedShot,type WrappedShot } from './wrapped-timeline'
 import { drawIcon } from './wrapped-icons'
 import { arcade,bookSpread,bookshelf,bubble,cabinet,cassette,clock,laptop,moon,phone } from './wrapped-objects'
 import { drawPetalParticles, sunflowerHandoff } from './chapter-two-art'
@@ -11,22 +11,20 @@ import { chapterTwoLength } from './chapter-two'
 
 const W=480,H=270
 const stars=Array.from({length:100},(_,i)=>[seed(i+12)*480,seed(i+92)*186,i%4] as const)
-const letters='BROO'
 function sky(p:Pixels,t:number,m:number,amount=1){
   p.alpha(amount,()=>{for(const [x,y,c] of stars)p.box(x+Math.sin(y+t*.24*m)*2,y,1,1,c+2)})
 }
 const wordCache=new Map<string,HTMLCanvasElement>()
-const counterTile=document.createElement('canvas')
-function word(p:Pixels,text:string,x:number,y:number,width:number,tone='#d2d2d2',dynamic=false){
+function word(p:Pixels,text:string,x:number,y:number,width:number,tone='#d2d2d2'){
   const key=text+tone
-  let tile=dynamic?undefined:wordCache.get(key)
+  let tile=wordCache.get(key)
   if(!tile){
-    tile=dynamic?counterTile:document.createElement('canvas')
+    tile=document.createElement('canvas')
     tile.width=text.length*15+2;tile.height=27
     const ctx=tile.getContext('2d')!
     ctx.font='bold 24px monospace';ctx.fillStyle=tone
     ctx.fillText(text,1,21)
-    if(!dynamic)wordCache.set(key,tile)
+    wordCache.set(key,tile)
   }
   p.ctx.drawImage(tile,Math.round(x-width/2),Math.round(y),Math.round(width),Math.round(width/tile.width*tile.height))
 }
@@ -39,40 +37,100 @@ function intro(p:Pixels,t:number,m:number){
   })
   drawPetalParticles(p,chapterTwoLength+t,m)
 }
+const covers=['game','moon','planet','clock','star']
+function volume(p:Pixels,i:number,x:number,y:number,size:number){
+  p.frame(()=>{
+    p.box(-28,-39,57,78,3)
+    p.box(-26,-37,54,74,7)
+    p.box(-26,34,52,1,5)
+    p.box(-29,-43,56,75,5)
+    p.box(-28,-42,54,73,i%2?2:3)
+    p.box(-28,-42,6,73,4)
+    p.box(-22,-42,1,73,1)
+    for(const h of [-35,21]){
+      p.box(-28,h,6,3,6);p.box(-16,h,37,1,5)
+    }
+    drawIcon(p,covers[i],-14,-28,1.8)
+    for(let j=0;j<=i;j++)p.box(1+5*j-i*2.5,11,2,3,7)
+    p.poly([[12,32],[18,32],[18,43],[15,40],[12,43]],6)
+  },x,y,size)
+}
 function platforms(p:Pixels,t:number,m:number){
-  const join=ease((t-4.5)/3)*m
-  const attachments=ease((t-11)/2.4)
-  const y=64-14*ease(t/2)
-  laptop(p,70,y,1.12);phone(p,338,y-11,1.1)
-  for(let side=0;side<2;side++)for(let i=0;i<19;i++){
-    const travel=(i/19+t*.42*m)%1
-    const x=mix(side?358:132,240+(seed(i)-.5)*48,travel*join)
-    const yy=mix(y+15,19,travel)
-    if(i%5===0&&attachments>.45){
-      const icons=['photo','tape','film','phone']
-      drawIcon(p,icons[i%4],x+(side?1:-1)*travel*52*attachments,yy, .54)
-    }else bubble(p,x+(seed(i+29)-.5)*42,yy,11+i%4,5,4+i%3)
-  }
-  if(t>7)p.alpha(ease((t-7)/1.4),()=>p.oval(240,46,13+Math.sin(t*m*2)*3,3,5))
-  if(t<5.5) {
-    const count=m?ease((t-.55)/3.7):1
-    p.alpha(ease(t/.7),()=>{
-      word(p,number(Math.round(w.entries.Roblox[2]*count)),132,12,53,'#f4f4f4',true)
-      word(p,number(Math.round(w.entries.Instagram[2]*count)),360,12,53,'#f4f4f4',true)
+  sky(p,t,m,.46)
+  const join=ease((t-4.5)/1.6)
+  const bind=ease((t-14.85)/3.15)
+  const y=59+15*(1-ease(t/1.1))*m
+  p.alpha(1-bind,()=>{
+    laptop(p,69-30*bind*m,y,1.12)
+    phone(p,328+30*bind*m,y-11,1.2)
+  })
+  // Both streams feed the same conversation. The final bubble becomes the cover.
+  for(const side of [-1,1])for(let i=0;i<6;i++){
+    const f=(i/6+t*.39*m)%1
+    const gather=bind*m
+    const x=240+side*mix(109,12,f)*(1-gather)
+    const yy=mix(mix(y+8,80,f)-Math.sin(f*Math.PI)*44,85,gather)
+    const media=i%3===0
+    p.alpha((1-bind)*ease(f/.18)*ease((1-f)/.23),()=>{
+      if(media)drawIcon(p,side>0?'photo':'film',x-6,yy-6,.7)
+      else bubble(p,x-7,yy-4,15,7,5+i%3)
     })
   }
+  const pulse=Math.sin(t*5)*m
+  p.alpha(join*(1-bind),()=>{
+    const size=1+.26*bind+pulse*.035
+    p.frame(()=>{
+      p.oval(0,0,33,33,2)
+      p.box(-21,-14,42,28,7);p.box(-24,-11,48,22,7)
+      p.poly([[-14,13],[-14,22],[-4,13]],7)
+      for(let i=0;i<3;i++){
+        const bounce=Math.sin(t*5-i)*2*m
+        p.box((i-1)*10-2,-2+bounce,5,5,2)
+      }
+    },240,85,size)
+  })
+  p.alpha(bind,()=>volume(p,2,240,85,1.28))
 }
 function novels(p:Pixels,t:number,m:number){
-  bookshelf(p,t,m)
-  p.alpha(1-ease((t-4.2)/3),()=>{
-    for(let i=0;i<18;i++){
-      const f=(seed(i+65)+t*.46*m)%1
-      const x=101+seed(i)*280,y=mix(18,146,f)
-      if(f<.35)word(p,letters[i%4],x,y,7+i%5)
-      else if(f<.62)p.box(x-5,y,10+i%17,2,5+i%2)
-      else {p.box(x,y,12,14,6);p.box(x+2,y+4,8,1,3);p.box(x+2,y+7,7,1,4)}
+  sky(p,18+t,m,.46)
+  const open=ease((t-7)/1.35)
+  const spread=ease(t/3.5)
+  for(const i of [0,4,1,3,2]){
+    const offset=i-2
+    const arrive=i===2?1:ease((t-(Math.abs(offset)===1?.35:1.95)-(i>2?.57:0))/.95)
+    const visible=i===2?1-open:arrive*(1-ease((t-6.65)/.85))
+    const arc=Math.sin(arrive*Math.PI)*m
+    const x=240+offset*78*(m?arrive:1)
+    const y=85+Math.abs(offset)*6-arc*25
+    p.alpha(visible,()=>{
+      p.oval(x,155,30-arc*7,3,2)
+      volume(p,i,x,y,i===2?1.28-.13*spread:1)
+    })
+  }
+  if(!open)return
+  p.alpha(open,()=>p.frame(()=>{
+    p.oval(0,59,133,6,2)
+    for(const side of [-1,1]){
+      p.frame(()=>{
+        p.poly([[0,-39],[111,-52],[119,48],[0,62]],5)
+        p.poly([[0,-44],[107,-57],[115,42],[0,57]],7)
+        p.poly([[0,-44],[12,-46],[12,55],[0,57]],6)
+        for(let i=0;i<9;i++){
+          const write=side<0||!m?1:ease((t-7.8-i*.12)/.25)
+          const len=(44+seed(i+side*9)*34)*write
+          if(!write)continue
+          p.line([19,i*9-31],[19+len,i*9-31-len*.12],4,2)
+        }
+      },0,0,side,1)
     }
-  })
+    const turn=((t-9)*.65)%1
+    if(m&&t>9){
+      const w=107*Math.cos(turn*Math.PI),lift=26*Math.sin(turn*Math.PI)
+      p.poly([[0,-44],[w,-57-lift],[w,42-lift],[0,57]],turn>.15&&turn<.5?8:7)
+      for(let i=0;i<9;i++)p.line([w*.14,i*9-31-lift*.14],[w*.8,i*9-40-lift*.8],5,2)
+    }
+    p.box(-1,-44,2,100,4)
+  },240,93,1-(1-open)*.7*m,1))
 }
 function emoji(p:Pixels,t:number,m:number){
   const {crimm,siman,ban,stamp,end}=emojiCues
@@ -82,7 +140,7 @@ function emoji(p:Pixels,t:number,m:number){
   p.alpha(ease(age/.48)*ease((stop-t)/.42),()=>{
     if(t<crimm){
       const entry=ease(age/.92)
-      const clash=Math.pow(Math.max(0,Math.cos((age-2.2)*2.5)),5)*m
+      const clash=Math.pow(Math.max(0,Math.cos((age-2.2)*2.5)),5)*entry*m
       p.poly([[0,10],[259,10],[211,167],[0,167]],2)
       p.poly([[267,10],[480,10],[480,167],[219,167]],3)
       for(const side of [-1,1]){
@@ -91,27 +149,30 @@ function emoji(p:Pixels,t:number,m:number){
           const trail=(seed(i)*120+age*62*m)%120
           p.box(240+side*(110+trail),17+i*11,8+seed(i+7)*32,1,i%3?4:5)
         }
-        p.oval(x,145,44-9*clash,5,1)
-        drawIcon(p,side<0?'cry':'lightHand',x-46,38+Math.sin(t*3+side)*4*m,5)
+        p.oval(x,119,44-9*clash,4,1)
+        drawIcon(p,side<0?'cry':'lightHand',x-44,24+Math.sin(t*3+side)*4*m,4.8)
       }
       p.poly([[240,65],[265,90],[240,115],[215,90]],1)
       word(p,'VS',240,78,27)
-      p.alpha(clash,()=>drawIcon(p,'star',223,73,1.9))
+      p.alpha(clash,()=>{
+        for(let i=0;i<10;i++){
+          const a=i*Math.PI/5,r=29+13*clash
+          p.line([240+Math.cos(a)*27,90+Math.sin(a)*27],[240+Math.cos(a)*r,90+Math.sin(a)*r],7,2)
+        }
+      })
       return
     }
     sky(p,t,m,.8)
     if(t<ban){
       const lineup=t<siman?w.emoji.Crimm:w.emoji.Siman
-      for(const [i,[icon,value]] of lineup.entries()){
+      for(const [i,[icon]] of lineup.entries()){
         const enter=ease((age-i*.31)/.48)
-        const x=[240,152,328,71,409][i]
-        const scale=i===0?5.45:3.15
+        const x=emojiLineupX[i]
+        const scale=(i===0?5.45:3.15)*(1+.14*Math.sin(enter*Math.PI)*m)
         const y=(i===0?67:89)+m*((1-enter)*32+Math.sin(age*3+i)*3)
         p.alpha(enter,()=>{
           p.oval(x,131,i===0?48:29,4,3)
           drawIcon(p,icon,x-9*scale,y-9*scale,scale)
-          const count=number(value)
-          word(p,count,x,141,count.length*(i===0?13:11),i===0?'#f4f4f4':'#d2d2d2')
         })
       }
       for(const side of [-1,1])drawIcon(p,'star',230+side*60,24+Math.sin(age*4)*4*m,1.1)
@@ -301,7 +362,7 @@ function ending(p:Pixels,t:number,m:number){
   })
 }
 const previous:Partial<Record<WrappedShot,WrappedShot>>={
-  platforms:'intro',novels:'platforms',cussing:'novels',emoji:'cussing',nicknames:'emoji',
+  platforms:'intro',cussing:'novels',emoji:'cussing',nicknames:'emoji',
   omg:'nicknames',typing:'omg',media:'typing',city:'media',calendar:'city',peak:'calendar',
   midnight:'peak',ordinary:'midnight',gaming:'ordinary',cabinet:'gaming',ending:'cabinet',
 }
@@ -332,8 +393,30 @@ export function renderWrapped(p:Pixels,time:number,reduced:boolean){
   }
   draw(shot,local)
   const prior=previous[shot]
-  if(shot==='novels'&&local<.85){
-    p.alpha(1-ease(local/.85),()=>draw('platforms',18+local))
+  if(shot==='platforms'&&local<.72){
+    const fade=1-ease(local/.72)
+    p.alpha(fade,()=>p.box(0,0,W,H,1))
+    sky(p,17+local,m,.68*fade)
+  }else if(reduced&&prior&&shot==='cussing'&&local<.72){
+    if(local<.36)draw(prior,wrappedCuts[shot]-wrappedCuts[prior])
+    p.alpha(1-ease(Math.abs(local-.36)/.36),()=>p.box(0,0,W,H,1))
+  }else if(shot==='cussing'&&local<.72){
+    // Switch the arena on like a CRT.
+    const q=ease(local/.72)
+    const w=Math.round(240*ease(local/.32))
+    const h=1+Math.round(179*ease((local-.22)/.5))
+    p.ctx.save()
+    p.ctx.beginPath()
+    p.ctx.rect(0,0,W,H)
+    p.ctx.rect(240-w,90-h,w*2,h*2)
+    p.ctx.clip('evenodd')
+    draw('novels',15+local)
+    p.ctx.restore()
+    if(m)p.alpha(Math.sin(q*Math.PI),()=>{
+      for(const side of [-1,1]){
+        p.box(240-w,90+side*h,2*w,1,7)
+      }
+    })
   }else if(shot==='omg'&&local<.65){
     p.alpha(1-ease(local/.65),()=>draw('nicknames',nicknameCues.end+local))
   }else if(prior&&shot!=='emoji'&&shot!=='nicknames'&&shot!=='omg'&&local<.72){
