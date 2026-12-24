@@ -11,13 +11,13 @@ function Table({heads,rows}:{heads:readonly string[];rows:readonly Row[]}){
   return <table className="wrapped-table"><thead><tr>{heads.map(h=><th scope="col" key={h}>{h}</th>)}</tr></thead>
     <tbody>{rows.map(([name,...values])=><tr key={name}><th scope="row">{name}</th>{values.map((value,i)=><td key={i}>{typeof value==='number'?n(value):value}</td>)}</tr>)}</tbody></table>
 }
-const pair=['','Crimm','Siman'],triplet=[...pair,'Combined']
+const pair=['','Crimm','Co'],triplet=[...pair,'Combined']
 const combinedEntries=98_740
 const atLeast=(value:number)=>`${n(value)}+`
 function Metric({value,label}:{value:number|string;label:string}){
   return <div className="wrapped-metric"><strong>{typeof value==='number'?n(value):value}</strong><span>{label}</span></div>
 }
-function Duo({a,b,labels=['Crimm','Siman']}:{a:number|string;b:number|string;labels?:string[]}){
+function Duo({a,b,labels=['Crimm','Co']}:{a:number|string;b:number|string;labels?:string[]}){
   return <div className="wrapped-duo"><Metric value={a} label={labels[0]}/><Metric value={b} label={labels[1]}/></div>
 }
 function Reveal({title,children,note}:{title:string;children?:React.ReactNode;note?:string}){
@@ -67,8 +67,8 @@ function CussingCaption({time:t,reduced}:{time:number;reduced:boolean}){
       <header>September 25, 2026 &middot; Instagram</header>
       <div className="chapter-source">Selected messages</div>
       <div className="chapter-thread">
-        <article className="chapter-message" data-sender="Siman" style={{opacity:ease((age-.32)/.32)}}>
-          <p className="chapter-speaker">Siman</p>
+        <article className="chapter-message" data-sender="Co" style={{opacity:ease((age-.32)/.32)}}>
+          <p className="chapter-speaker">Co</p>
           <p className="chapter-line"><span className="sr-only">{closingMessage}</span>
             <span aria-hidden="true">{closingMessage.slice(0,visible)}<span className="pending">{closingMessage.slice(visible)}</span></span>
           </p>
@@ -82,7 +82,7 @@ function CussingCaption({time:t,reduced}:{time:number;reduced:boolean}){
     const ribbon=ease((age-.45)/.38)
     const settle=ease((age-1.05)/.42)
     return <div className="champion" style={{opacity:strike*ease((quietAt-t-.85)/.65)}}>
-      <h2 style={{transform:reduced?undefined:`scale(${1+.58*(1-strike)})`}}>SIMAN PAUDEL</h2>
+      <h2 style={{transform:reduced?undefined:`scale(${1+.58*(1-strike)})`}}>CO</h2>
       <p className="champion-ribbon" style={{clipPath:`inset(0 ${(1-ribbon)*50}%)`}}>PROFESSIONAL CURSER</p>
       <p className="wrapped-note" style={{opacity:settle,transform:reduced?undefined:`translateY(${(1-settle)*65}%)`}}>UNDISPUTED CHAMPION OF 2026</p>
     </div>
@@ -116,6 +116,13 @@ export const WrappedView=memo(function WrappedView({time,reduced}:{time:number;r
         content=<Metric value={count===1?atLeast(combinedEntries):Math.max(1,Math.round(combinedEntries*count))} label="Conversation entries later..."/>
       }
       else content=<Reveal title="TWO PROFESSIONAL YAPPERS"><p>OUR 2026 WRAPPED</p></Reveal>
+      if(content){
+        const start=t<7?4:t<13?7:13
+        const stop=t<7?7:t<13?13:17
+        const enter=ease((t-start)/.38)
+        content=<div style={{opacity:enter*ease((stop-t)/.32),
+          transform:reduced?undefined:`translateY(${(1-enter)*10}px)`}}>{content}</div>
+      }
       break
     case 'platforms':{
       const first=t<5.5
@@ -141,12 +148,12 @@ export const WrappedView=memo(function WrappedView({time,reduced}:{time:number;r
     }
     case 'cussing':content=<CussingCaption time={t} reduced={reduced}/>;break
     case 'emoji':{
-      const {crimm,siman,ban,stamp,end}=emojiCues
+      const {crimm,co,ban,stamp,end}=emojiCues
       if(t<crimm){
         content=<div style={{opacity:ease(t/.62)*ease((crimm-t)/.4)}}>
           <h2>THE EMOJI BATTLE</h2>
           <div className="matchup">
-            {(['Crimm','Siman'] as const).map((person,i)=>{
+            {(['Crimm','Co'] as const).map((person,i)=>{
               const enter=ease((t-.85-i*.38)/.45)
               return <div key={person} style={{opacity:enter,transform:reduced?undefined:`translateY(${(1-enter)*12}px)`}}>
                 {person}<span className="sr-only">{i?' middle finger':' crying'}</span>
@@ -156,9 +163,9 @@ export const WrappedView=memo(function WrappedView({time,reduced}:{time:number;r
           </div>
         </div>
       }else if(t<ban){
-        const person=t<siman?'Crimm':'Siman'
-        const age=t-(t<siman?crimm:siman)
-        const leave=ease(((person==='Crimm'?siman:ban)-t)/.42)
+        const person=t<co?'Crimm':'Co'
+        const age=t-(t<co?crimm:co)
+        const leave=ease(((person==='Crimm'?co:ban)-t)/.42)
         content=<div className="emoji-lineup" aria-label={person+"'s emoji lineup"} style={{opacity:ease(age/.48)*leave}}>
           <ul>
             {emojiLineupOrder.map(i=>{
@@ -182,7 +189,7 @@ export const WrappedView=memo(function WrappedView({time,reduced}:{time:number;r
     case 'nicknames':content=<NicknameCopy time={t} reduced={reduced}/>;break
     case 'omg':content=<Reveal title="OMG ADDICT — CRIMM" note="Repeated-letter variations included"><Duo a={w.omg[0]} b={w.omg[1]}/></Reveal>;break
     case 'typing':
-      content=t<10?<Reveal title="THE DRAMATIC TYPING CHAMPIONSHIP"><Table heads={pair} rows={w.typing}/></Reveal>:<Reveal title={w.median+" WORDS EACH"} note="Median text-message length"><Duo a={w.typing[4][1]} b={w.typing[4][2]} labels={['Crimm · Longest in words','Siman · Longest in words']}/></Reveal>
+      content=t<10?<Reveal title="THE DRAMATIC TYPING CHAMPIONSHIP"><Table heads={pair} rows={w.typing}/></Reveal>:<Reveal title={w.median+" WORDS EACH"} note="Median text-message length"><Duo a={w.typing[4][1]} b={w.typing[4][2]} labels={['Crimm · Longest in words','Co · Longest in words']}/></Reveal>
       break
     case 'media':
       content=t<11?<Reveal title="MORE THAN JUST TEXT" note="Classified Instagram media entries"><Table heads={triplet} rows={w.media}/></Reveal>:<Reveal title="PODCAST QUEEN"><Metric value={w.media[1][3]} label="Audio entries"/><p>{n(w.media[1][2])} FROM YOU ALONE</p></Reveal>

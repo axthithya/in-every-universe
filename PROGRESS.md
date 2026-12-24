@@ -185,3 +185,63 @@ Production build and local Playwright Chromium checks passed. Blocked the old ch
 Clarified the five-novel comparison as a word count. Timed opposing title slides, converging chevrons and a VS impact to the existing arcade opening before round one. Reduced motion uses fixed positions and fades. The approved 371,424+ minimum remains pending an updated word total from the owner.
 
 Production build passed. Chromium checked the book caption, word count, both intro titles and first round at 960 x 540, 320 x 568 and 740 x 320 with both motion settings represented. All sampled titles cleared the controls. Reviewed the desktop championship frame.
+
+## Living landscape and current-cut polish
+
+Created local tag backup/before-living-pass-20261223 before editing. Verified both tag and clean HEAD resolved to 5d8e5b429eb873deebae4acc4914bb0c3fbfd8c2. To view the prior source in a separate checkout, run git worktree add --detach ../universe-before-polish backup/before-living-pass-20261223.
+
+Added an original pre-play pixel landscape with a lake, skyline, shooting star and two silhouettes using the project renderer. Added birds at sunrise, reflected laptop light, star trails around the title, wind across the field, a message splitting into streams during Wrapped, and constellation branches lit by each BEST BRO exchange. Updated player controls and paused the playback clock while scrubbing. Preserved the approved timing, audio, dialogue, counts and preview cutoff.
+
+Production build passed. Playwright Chromium sampled 36 times each at 960 x 540, 320 x 568, 740 x 320 and 390 x 844 with both motion settings represented. Adjusted compact layouts after finding chapter dialogue behind the controls. The repeat check found no control overlap for the measured headings, captions, messages and metrics. Reviewed the play screen, title, Wrapped, championship, final frame and small-screen dialogue. Drag held at 192.9 seconds and resumed on release. Playback stopped at 388.555 seconds. Physical devices and a full real-time screening were not tested.
+
+## Moonlit play screen and shared characters
+
+Saved the prior source and progress log in .git/before-moonlit-screening.zip. Reworked the pre-play landscape with a cratered moon, snowy peaks, shoreline lights and moving reflections. Centered a closer crop on portrait screens. Used the shared character renderer for the opening, montage, sunrise and championship. Assigned Siman the bun and scarf and Crimm the striped jacket and swept hair. Wings and rat ears identify the arcade costumes. The standalone rat collection keeps its animal designs.
+
+Production build passed. Playwright Chromium sampled 14 playback positions per viewport at 960 x 540, 740 x 320, 390 x 844 and 320 x 568 with both motion settings represented. Verified nonblank frames and reviewed the play screen, sunrise, arcade and trophy handoff. Fixed and rechecked the off-center portrait button. Physical devices were not tested.
+
+## Dance, clocks, arena and display names
+
+Reduced the dancer scale from 2.3 to 1.74 and replaced abrupt flips with alternating planted steps and continuous arm sweeps. Moved Nepal and 11:11 to the left, India and 10:56 to the right. Added arcades, flags, columns, perspective stonework and a segmented portal to Ability Arena. Applied Co and Crimm across site labels, captions, speaker names and artwork.
+
+Production build passed. Checked 19 positions each at 960 x 540, 390 x 844 and 740 x 320 in Chromium, including reduced motion. Reviewed dance, room and arena frames and verified accessible clock text. Scanned the site source for former standalone names. Aligned the window skyline with the swapped town order after review.
+
+## Separate Earth landings and revised room clocks
+
+The two stars ease onto separate points during the Earth zoom. Set the left Nepal clock to 10:56 and the right India clock to 11:11 as directed. Production build passed. Chromium sampled gold pixels at 71.45, 71.7 and 72 seconds and checked room labels at 79 seconds in both motion modes.
+
+### Prologue pose corrections
+Shortened both seated leg poses and adjusted footrests, frames and casters. Each rider now draws only the near leg. npm run build passed. Rendered sunrise and riding in Chromium at local seconds 0, 1 and 2 with motion on and off. Inspected the moving 2-second frames for shoe placement and rider silhouettes. No blockers.
+
+### Film background track and opening cues
+Replaced both runtime scores with the local wrapped bgm.m4a. The decoded track runs 97.85 seconds and loops by film position. Matched selected opening message starts and typing completions to measured audio accents, keeping the timing in src/prologue.ts for review. Production build passed. Chromium production preview verified the opening message and audio offsets on play, pause/resume, skip opening and replay. Initial decode took about 0.30 seconds in that run, before the first measured music onset.
+
+### BGM lead-in adjustment
+Added a one-second BGM delay. The film clock and text begin immediately, while the track starts at film second one and remains aligned after seeking. npm run build passed.
+
+### I36806 pacing adjustment
+Slowed the I36806 typing reveal from 4.0 seconds to 4.75 seconds and extended the pause after it by 0.3 seconds. The following message begins at 24.5 seconds. Production build passed.
+
+### I36806 hold and flicker
+Extended the completed I36806 message hold by 0.65 seconds, then added a restrained flicker over its final hold before the existing fade out. The next message begins after this hold. npm run build passed.
+
+### I36811 typing curve
+Changed the “nah trust me…” line to reveal slowly at first and then pick up speed, while retaining its current full typing duration. npm run build passed.
+
+### BGM ending and single play
+Removed BGM looping and scheduled a three-second fade at the end of its single play. If the full film duration ends first, the fade starts at the film endpoint. Production build passed.
+
+### Opening family message flicker
+Applied the same gentle end flicker to the completed family message, continuing into its existing fade out. Production build passed.
+
+### Space frame music cue
+Added public/bg m for 2.m4a as a separate cue for the expansion starfield, aligned to cut.expansion through cut.blackout. It fades over the frame's final 0.7 seconds and is resynchronized on playback seeks and replay. Production build passed.
+
+### Starfield cue timing correction
+The second track is approximately 8.2 seconds long. Aligned its end to the blackout at 101 seconds, with a fade over the same final 0.65 seconds as the picture. Isolated the opening track fade from the shared volume so it cannot silence the second track. Production build passed.
+
+### Second track starts at 1:41
+Moved bgm for 2.m4a to the blackout at 101 seconds as requested. The cue plays once and fades over its final 0.65 seconds.
+
+### Second track fade-in
+Added a 0.8-second fade-in to bgm for 2.m4a at its 1:41 start. The existing fade-out remains at track end. Production build passed.

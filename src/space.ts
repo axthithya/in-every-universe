@@ -143,7 +143,16 @@ function crossingPoint(s:number,sign:number,m:number): Point {
   const centerX=mix(242,311,progress),centerY=mix(133,122,progress)
   const radius=mix(74,7,progress)
   const phase=(-.26+progress*2.52*m)*Math.PI+sign*Math.PI
-  return [centerX+radius*Math.cos(phase),centerY+radius*.25*Math.sin(phase)]
+  const landing=ease((s-6.55)/1.1)
+  const zoom=ease((s-6)/2.5)*m
+  const earthRadius=mix(40,174,zoom)
+  const offset=sign===0?1:-1
+  const targetX=mix(311,240,zoom)+offset*(10+.13*earthRadius)
+  const targetY=mix(123,130,zoom)+offset*.07*earthRadius
+  return [
+    mix(centerX+radius*Math.cos(phase),targetX,landing),
+    mix(centerY+radius*.25*Math.sin(phase),targetY,landing),
+  ]
 }
 
 export function crossing(p: Pixels,s:number,m:number) {
@@ -222,6 +231,17 @@ export function titleSky(p: Pixels,s:number,m:number) {
   for(const side of [-1,1]){
     const x=240+side*(175+55*(1-settle)*m)
     const y=116-side*(48+22*(1-settle)*m+Math.sin(s)*2*m)
+    const extent=ease((s-.45)/2.8)
+    p.alpha(.52*extent,()=>{
+      let previous:Point=[x,y]
+      for(let i=1;i<=44;i++){
+        const u=i/44*extent
+        const next:Point=[x-side*166*u,y-side*(117*u-79*u*u)]
+        p.line(previous,next,3)
+        if(i%11===0)p.box(next[0],next[1],2,2,6)
+        previous=next
+      }
+    })
     star(p,x,y,1,ease(s/.8)*(.72+.19*Math.sin(s*2+side)*m))
   }
 }

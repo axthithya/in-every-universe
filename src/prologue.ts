@@ -1,15 +1,15 @@
 export const cut = {
-  dialogue: 2.25, approach: 36, riding: 44, dance: 49, skate: 54,
+  dialogue: 1.95, approach: 36, riding: 44, dance: 49, skate: 54,
   sunrise: 59, crossing: 64, lands: 72.5, rooms: 77.5, arena: 83.5,
   expansion: 89.5, quote: 95, blackout: 101, title: 102,
 } as const
 
 export const messages = [
-  { id: 'family', start: 2.6, done: 8.2, end: 12.3, sender: 'Siman', text: 'But like no matter what i become i want my mom to be my mom and sister to be my sister and my dad to become my dad idc lets not even talk about it i will start CRYING ISTG' },
-  { id: 'included', start: 12.3, done: 14.9, end: 17.8, sender: 'Crimm', text: 'btw u forgot me to add but np i added it anyway, no worries' },
-  { id: 'I36806', start: 17.8, done: 21.3, end: 24.6, sender: 'Siman', text: 'Yeah you too i wanna play roblox in next life too and meet you in freaking ability arena' },
-  { id: 'I36811', start: 24.6, done: 27.5, end: 30.1, sender: 'Crimm', text: 'nah trust me in every universe we prolly did meet somehow' },
-  { id: 'I36816', start: 30.1, done: 33.1, end: 36, sender: 'Siman', text: 'Yeahhh what if in another universe you are girl and i am boy Ahahahahahahhahha' },
+  { id: 'family', start: 2.2, done: 8.2, end: 12.2, sender: 'Co', text: 'But like no matter what i become i want my mom to be my mom and sister to be my sister and my dad to become my dad idc lets not even talk about it i will start CRYING ISTG' },
+  { id: 'included', start: 12.2, done: 14.9, end: 18.15, sender: 'Crimm', text: 'btw u forgot me to add but np i added it anyway, no worries' },
+  { id: 'I36806', start: 18.15, done: 22.9, end: 25.15, sender: 'Co', text: 'Yeah you too i wanna play roblox in next life too and meet you in freaking ability arena' },
+  { id: 'I36811', start: 25.15, done: 27.5, end: 30.15, sender: 'Crimm', text: 'nah trust me in every universe we prolly did meet somehow' },
+  { id: 'I36816', start: 30.15, done: 33.1, end: 36, sender: 'Co', text: 'Yeahhh what if in another universe you are girl and i am boy Ahahahahahahhahha' },
 ] as const
 
 export const motifStart = messages[3].done

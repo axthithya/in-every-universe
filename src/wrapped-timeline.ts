@@ -1,5 +1,5 @@
 export const nicknameCues={map:5.5,universe:21.5,rat:24.5,tree:26,peak:40.5,return:43,favourite:49,bro:54,chat:56,end:69} as const
-export const emojiCues={crimm:6,siman:12,ban:18,stamp:19.45,end:23} as const
+export const emojiCues={crimm:6,co:12,ban:18,stamp:19.45,end:23} as const
 export const emojiLineupX=[240,152,328,71,409] as const
 export const emojiLineupOrder=[3,1,0,2,4] as const
 export const wrappedCuts={

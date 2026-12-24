@@ -1,6 +1,7 @@
 import { Pixels,mix,seed } from './pixels'
 import { clamp,ease } from './timeline'
 import { attacks,championshipAt,emojiAt,fractureAt,quietAt,ratSigns,rounds,winnerAt } from './cussing-cues'
+import { person } from './montage'
 import { drawIcon } from './wrapped-icons'
 
 const typeCache=new Map<string,HTMLCanvasElement>()
@@ -21,7 +22,7 @@ function type(p:Pixels,label:string,x:number,y:number,size:number,tone='#f4f4f4'
   const w=tile.width*size/28,h=tile.height*size/28
   p.ctx.drawImage(tile,Math.round(x-w/2),Math.round(y-h/2),Math.round(w),Math.round(h))
 }
-function angel(p:Pixels,x:number,y:number,scale:number,phase:number,coronation=0){
+function angel(p:Pixels,x:number,y:number,scale:number,phase:number,coronation=0,reach=0){
   p.frame(()=>{
     for(const side of [-1,1]){
       const tip=14+Math.sin(phase)*4
@@ -31,14 +32,9 @@ function angel(p:Pixels,x:number,y:number,scale:number,phase:number,coronation=0
         p.line([side*8,i*2],[side*(w-1),y+1],8)
       }
     }
-    p.poly([[-5,-1],[5,-1],[10,13],[0,16],[-10,13]],8)
-    p.poly([[-4,5],[-1,6],[-4,14],[-7,13]],7)
-    p.box(-5,4,11,2,5);p.box(-1,4,3,2,7)
-    p.oval(0,-7,9,9,5);p.oval(-1,-6,7,6,8)
-    p.poly([[-8,-9],[-6,-13],[4,-14],[7,-6],[1,-11],[-3,-9],[-2,-11]],5)
-    const blink=Math.cos(phase*.4+2)>.994
-    for(const eye of [-6,1])p.box(eye,blink?-6:-8,2,blink?1:3,1)
-    p.box(-3,-3,3,1,3)
+    person(p,0,-17,0,.86,-1,{
+      motion:phase,near:[12+9*reach,18+5*reach],far:[-11,19],feet:[[-4,35],[5,36]],
+    })
     p.alpha(1-coronation,()=>{
       const y=-21+Math.sin(phase*.6)
       p.oval(0,y,10,3,8);p.oval(0,y,7,1,1)
@@ -52,6 +48,19 @@ function angel(p:Pixels,x:number,y:number,scale:number,phase:number,coronation=0
     }
   },x,y,scale)
 }
+function challenger(p:Pixels,x:number,y:number,phase:number,reach=0){
+  const sway=Math.sin(phase)
+  p.frame(()=>{
+    p.line([-5,-14],[-17,-11+sway*2],5,2)
+    p.line([-17,-11+sway*2],[-22,-17+sway*2],5,2)
+    for(const side of [-1,1]){
+      p.oval(side*6,-36,4,4,6)
+      p.oval(side*6,-36,2,2,3)
+    }
+    person(p,0,-38,1,1,1,{motion:phase,near:[12+10*reach,17+sway+8*reach],far:[-8,22],feet:[[-6,36],[6,36]]})
+  },x,y,1.23)
+}
+
 export function rat(p:Pixels,x:number,y:number,s:number,step:number,tall=false){
   p.frame(()=>{
     const h=tall?21:10
@@ -163,7 +172,7 @@ function roundArt(p:Pixels,t:number,m:number,index:number){
     sparks(p,102,39,t-cue.ko,m,20)
   }
   if(!awaitingBoss){
-    type(p,'SIMAN',373,27,10)
+    type(p,'CO',373,27,10)
     const width=boss?mix(120,262,ease(elapsed/.42)):120
     health(p,433-width,width,t>=cue.reply-.27&&index!==3?.96:1,8,36+(boss?10*ease(elapsed/.42):0))
     angel(p,378,108+shake+Math.sin(t*3)*3*m,1.54+(boss?.68*ease(elapsed/.65):0),t*5*m)
@@ -175,7 +184,7 @@ function roundArt(p:Pixels,t:number,m:number,index:number){
   const dodge=boss&&!ko?Math.sin(elapsed*10)*26*m:0
   const cx=91+recoil+dodge-push-(index===1?37*out:0)
   const cy=101+(index===1?0:62*out)-(freeze?9:0)
-  p.alpha(ko?1-out:1,()=>rat(p,cx-(index===3?45*out:0),cy+35-(freeze?7:0),1.86,Math.sin(t*16)*m))
+  p.alpha(ko?1-out:1,()=>challenger(p,cx-(index===3?45*out:0),cy+35-(freeze?7:0),t*8*m))
   if(ko)sparks(p,94,114,t-cue.ko,m,20)
   if(index>=2&&(ko||boss&&builtDamage>.75))flag(p,cx+13,102)
   if(index===1&&ko)rat(p,81,36,.66,0)
@@ -283,8 +292,8 @@ export function cussingArt(p:Pixels,t:number,m:number){
       if(t<.8){
         p.box(154,104,172,5,4);p.box(156,105,168*ease(t/.78),3,8)
       }else{
-        type(p,'CRIMM',106,27,10);type(p,'SIMAN',374,27,10)
-        rat(p,91,136,1.86,0);angel(p,378,108,1.54,t*5*m)
+        type(p,'CRIMM',106,27,10);type(p,'CO',374,27,10)
+        challenger(p,91,136,t*5*m);angel(p,378,108,1.54,t*5*m)
         drawIcon(p,'star',110,68,.56+.22*Math.sin(t*8)*m)
         const impact=t-championshipAt
         for(const side of [-1,1]){
@@ -321,13 +330,9 @@ export function cussingArt(p:Pixels,t:number,m:number){
   const drop=ease((age-.77)/.42)
   p.alpha(1-breakup,()=>arena(p))
   p.alpha(1-fade,()=>{
-    p.alpha(reveal,()=>rat(p,82,138,1.85,Math.sin(t*7)*m))
-    angel(p,angelX,104+Math.sin(t*3)*3*m,1.65,t*4*m,reveal)
+    p.alpha(reveal,()=>challenger(p,82,138,t*5*m,gesture))
+    angel(p,angelX,104+Math.sin(t*3)*3*m,1.65,t*4*m,reveal,breakup)
     const cupY=mix(103-(1-drop)*98*m,118+gesture*12,breakup)-Math.sin(gesture*Math.PI)*7*m
-    if(breakup===1){
-      p.line([angelX-4,114],[mix(angelX-24,angelX-43,Math.sin(gesture*Math.PI)*m),118],7,3)
-      p.line([97,128],[101+gesture*10,125],6,3)
-    }
     p.alpha(drop,()=>trophy(p,cup,cupY,mix(3,.78,breakup),breakup,m))
     sparks(p,240,142,age-1.18,m,26)
     if(t>=fractureAt&&breakup<.04){

@@ -1,8 +1,8 @@
 export const championshipAt=1.65
 export const rounds=[
-  {start:3.5,attack:5.6,reply:7.25,ko:11.1,end:13.5,weak:'DUMMY',win:'SIMAN WINS'},
-  {start:13.5,attack:15.6,reply:17,ko:21.05,end:23.5,weak:'CLOWN',win:'SIMAN WINS AGAIN'},
-  {start:23.5,attack:25.6,reply:27,ko:31.15,end:33.5,weak:'WTF',win:'SIMAN WINS. AGAIN.'},
+  {start:3.5,attack:5.6,reply:7.25,ko:11.1,end:13.5,weak:'DUMMY',win:'CO WINS'},
+  {start:13.5,attack:15.6,reply:17,ko:21.05,end:23.5,weak:'CLOWN',win:'CO WINS AGAIN'},
+  {start:23.5,attack:25.6,reply:27,ko:31.15,end:33.5,weak:'WTF',win:'CO WINS. AGAIN.'},
   {start:33.5,attack:35.6,reply:37.6,ko:42.6,end:45.5,weak:'BRO...',win:'CRIMMCROM HAS LEFT THE SERVER'},
 ] as const
 

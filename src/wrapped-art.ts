@@ -36,6 +36,30 @@ function intro(p:Pixels,t:number,m:number){
     sky(p,t,m,.68)
   })
   drawPetalParticles(p,chapterTwoLength+t,m)
+  // One message splits into two streams, then settles over the incoming devices.
+  const gather=ease((t-6.45)/1.15)
+  const depart=ease((t-15)/2)
+  const appear=ease((t-1.25)/1.5)
+  p.alpha(appear*(1-depart),()=>{
+    const size=1+(1-gather)*.55
+    for(const side of [-1,1]){
+      const x=240+side*gather*(28+88*depart)
+      const y=84+side*gather*6+m*Math.sin(t*2+side)*2
+      if(side===1&&gather===0)continue
+      p.frame(()=>bubble(p,-15,-9,30,17,side===1?6:8),x,y,-side*size,size)
+      if(!gather)continue
+      for(let i=0;i<10;i++){
+        const f=(i/10+t*.36*m)%1
+        const distance=48+172*f
+        const arc=38*Math.sin(f*Math.PI)
+        p.alpha(gather*ease(f/.2)*ease((1-f)/.22),()=>{
+          const px=240+side*distance,py=84-arc+Math.sin(i*5)*14
+          if(i%3===0)bubble(p,px-9,py-5,18,10,4+i%4)
+          else p.box(px,py,3,2,5)
+        })
+      }
+    }
+  })
 }
 const covers=['game','moon','planet','clock','star']
 function volume(p:Pixels,i:number,x:number,y:number,size:number){
@@ -133,9 +157,9 @@ function novels(p:Pixels,t:number,m:number){
   },240,93,1-(1-open)*.7*m,1))
 }
 function emoji(p:Pixels,t:number,m:number){
-  const {crimm,siman,ban,stamp,end}=emojiCues
-  const start=t<crimm?0:t<siman?crimm:t<ban?siman:ban
-  const stop=t<crimm?crimm:t<siman?siman:t<ban?ban:end
+  const {crimm,co,ban,stamp,end}=emojiCues
+  const start=t<crimm?0:t<co?crimm:t<ban?co:ban
+  const stop=t<crimm?crimm:t<co?co:t<ban?ban:end
   const age=t-start
   p.alpha(ease(age/.48)*ease((stop-t)/.42),()=>{
     if(t<crimm){
@@ -164,7 +188,7 @@ function emoji(p:Pixels,t:number,m:number){
     }
     sky(p,t,m,.8)
     if(t<ban){
-      const lineup=t<siman?w.emoji.Crimm:w.emoji.Siman
+      const lineup=t<co?w.emoji.Crimm:w.emoji.Co
       for(const [i,[icon]] of lineup.entries()){
         const enter=ease((age-i*.31)/.48)
         const x=emojiLineupX[i]

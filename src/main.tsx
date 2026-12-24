@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createRenderer } from './art'
+import { screening } from './screening'
+import { Pixels } from './pixels'
 import { Score } from './score'
 import { clamp, duration, ease, prologueEnd, Timeline, wrappedStart } from './timeline'
 import { wrappedShot } from './wrapped-timeline'
@@ -21,7 +23,8 @@ function MessageGroup({ t, reduced }: { t: number; reduced: boolean }) {
   const active=messages.find(message=>t>=message.start&&t<message.end)
   const opacity=ease((t-cut.dialogue)/.5)*ease((cut.approach-t)/.85)
   const progress=active?clamp((t-active.start)/(active.done-active.start)):0
-  const visible=active?(reduced?active.text.length:Math.floor(active.text.length*progress)):0
+  const revealProgress=active?.id==='I36811'?progress<.48?.48*Math.pow(progress/.48,1.7):.48+.52*(progress-.48)/.52:progress
+  const visible=active?(reduced?active.text.length:Math.floor(active.text.length*revealProgress)):0
   const typed=active?.text.slice(0,visible)??''
   const highlight=active?.id==='I36816'?typed.indexOf('what if'):-1
 
@@ -29,7 +32,7 @@ function MessageGroup({ t, reduced }: { t: number; reduced: boolean }) {
     <header>Oct 15, 2026 <span aria-hidden="true">·</span> Instagram</header>
     <div className="source">Selected messages</div>
     {active&&<article key={active.id} data-quote={active.id} style={{
-      opacity:ease((t-active.start)/.32)*ease((active.end-t)/.5),
+      opacity:(active.id==='I36806'||active.id==='family')&&t>active.done?(.78+.22*Math.cos((t-active.done)*Math.PI*2))*ease((active.end-t)/.5):ease((t-active.start)/.32)*ease((active.end-t)/.5),
       transform:reduced?undefined:`translateY(${10*(1-ease((t-active.start)/.45))-6*ease((t-active.end+.45)/.45)}px)`,
     }}>
       <h2>{active.sender}</h2>
@@ -48,7 +51,6 @@ function App() {
   const canvas=useRef<HTMLCanvasElement>(null)
   const textCanvas=useRef<HTMLCanvasElement>(null)
   const shell=useRef<HTMLElement>(null)
-  const renderer=useRef<ReturnType<typeof createRenderer>|null>(null)
   const lastInteraction=useRef(-Infinity)
   const dragging=useRef(false)
   const [started,setStarted]=useState(false)
@@ -62,6 +64,7 @@ function App() {
   const [fullscreen,setFullscreen]=useState(false)
 
   function sync() {
+    setAudioFailed(false)
     void audio.sync(()=>clock.time).catch(()=>setAudioFailed(true))
     audio.volume(muted?0:volume)
   }
@@ -89,7 +92,17 @@ function App() {
     if(started) setControls(true)
   }
   useEffect(()=>{
-    renderer.current=createRenderer(canvas.current!,textCanvas.current!)
+    if(!started){
+      const pixels=new Pixels(canvas.current!)
+      screening(pixels,0)
+      if(reduced)return
+      const opened=performance.now()
+      const timer=window.setInterval(()=>{
+        if(!document.hidden)screening(pixels,(performance.now()-opened)/1000)
+      },1000/24)
+      return ()=>clearInterval(timer)
+    }
+    const renderer=createRenderer(canvas.current!,textCanvas.current!)
     let frame=0
     let previous=-1
     let paintedAt=0
@@ -99,14 +112,13 @@ function App() {
       const interval=1000/(canvas.current!.clientWidth<620?30:60)
       const elapsed=now-paintedAt
       if(time!==previous&&(!clock.playing||time>=duration||elapsed>=interval-1)) {
-        renderer.current?.(time,reduced)
+        renderer(time,reduced)
         setTime(time)
         previous=time
         paintedAt=!clock.playing||elapsed>=2*interval?now:paintedAt+interval
       }
-      if(clock.playing&&time>=wrappedStart-12)audio.queueWrapped(()=>clock.time)
       if(clock.playing && time>=duration) pause()
-      if(lastInteraction.current!==-Infinity&&now-lastInteraction.current>3200){
+      if(!dragging.current&&lastInteraction.current!==-Infinity&&now-lastInteraction.current>3200){
         lastInteraction.current=-Infinity
         setControls(false)
       }
@@ -114,7 +126,7 @@ function App() {
     }
     frame=requestAnimationFrame(render)
     return ()=>cancelAnimationFrame(frame)
-  },[audio,clock,reduced])
+  },[audio,clock,reduced,started])
   useEffect(()=>{
     const update=()=>setFullscreen(Boolean(document.fullscreenElement))
     document.addEventListener('fullscreenchange',update)
@@ -141,11 +153,11 @@ function App() {
     <div className={'stage'+(inWrapped?' wrapped-stage':'')} data-time={t.toFixed(3)} data-shot={inWrapped?wrappedShot(t-wrappedStart).shot:chapterTime>=2?chapterShot(chapterTime):shot}>
       <canvas ref={canvas} width="480" height="270" aria-hidden="true" />
       <canvas className="film-text-layer" ref={textCanvas} width="1440" height="810" aria-hidden="true" />
-      {!started&&<button className="start" aria-label="Play opening" onClick={()=>{play();shell.current?.focus()}}><span aria-hidden="true" /></button>}
+      {!started&&<button className="start" aria-label="Play opening" onClick={()=>{play();shell.current?.focus()}}><span aria-hidden="true" />Play film</button>}
       {started&&<>
         <MessageGroup t={t} reduced={reduced} />
-        {shot==='lands'&&<span className="sr-only">India and Nepal</span>}
-        {shot==='rooms'&&<span className="sr-only">India {roomTimes[0]}, Nepal {roomTimes[1]}</span>}
+        {shot==='lands'&&<span className="sr-only">Nepal and India</span>}
+        {shot==='rooms'&&<span className="sr-only">Nepal {roomTimes[0]}, India {roomTimes[1]}</span>}
         {shot==='arena'&&<div className="lobby" style={{opacity:ease((t-cut.arena-.35)/.6)*ease((cut.expansion-t)/.4)}}>
           <h1>Ability Arena</h1>
         </div>}
@@ -170,19 +182,26 @@ function App() {
             <span style={{opacity:ease((t-cut.title)/.85),transform:`translateX(${-6*titleDrift}%)`}}>IN EVERY</span>
             <span style={{opacity:ease((t-cut.title-.38)/1.12),transform:`translateX(${6*titleDrift}%)`}}>UNIVERSE</span>
           </h1>
-          <p style={{opacity:ease((t-cut.title-1.7)/1.3)}}>Siman &amp; Crimm</p>
+          <p style={{opacity:ease((t-cut.title-1.7)/1.3)}}>Co &amp; Crimm</p>
           <p style={{opacity:ease((t-cut.title-2.35)/1.3)}}>2026</p>
         </div>}
         {chapterTime>=2&&!inWrapped&&<ChapterTwo time={chapterTime} reduced={reduced}/>}
-        {inWrapped&&<WrappedView time={['cussing','emoji','nicknames'].includes(wrappedShot(t-wrappedStart).shot)?t-wrappedStart:Math.floor((t-wrappedStart)*10)/10} reduced={reduced}/>}
+        {inWrapped&&<WrappedView time={t-wrappedStart} reduced={reduced}/>}
       </>}
     </div>
     {started&&<section aria-label="Playback controls" className={'transport '+(controls||!playing?'visible':'')} onFocus={interact}>
-      <label className="seek"><span className="sr-only">Seek</span><input type="range" min="0" max={duration} step=".05" value={t} onPointerDown={e=>{
-        dragging.current=true; e.currentTarget.setPointerCapture(e.pointerId); audio.stop()
-      }} onPointerUp={()=>{dragging.current=false;if(clock.playing)sync()}} onPointerCancel={()=>{dragging.current=false;if(clock.playing)sync()}} onChange={e=>{interact();seek(Number(e.target.value),!dragging.current)}} /><output>{timeLabel(t)} / {timeLabel(duration)}</output></label>
+      <label className="seek"><span className="sr-only">Seek</span><input type="range" min="0" max={duration} step=".05" value={t} style={{backgroundSize:`${t/duration*100}% 3px,100% 3px`}} onPointerDown={e=>{
+        dragging.current=true
+        e.currentTarget.setPointerCapture(e.pointerId)
+        if(clock.playing)clock.pause()
+        audio.stop()
+      }} onLostPointerCapture={()=>{
+        dragging.current=false
+        interact()
+        if(playing){clock.resume();sync()}
+      }} onChange={e=>{interact();seek(Number(e.target.value),!dragging.current)}} /><output>{timeLabel(t)} / {timeLabel(duration)}</output></label>
       <div className="actions">
-        <button onClick={()=>playing?pause():play()}>{playing?'Pause':'Resume'}</button>
+        <button className={playing?'pause':'resume'} onClick={()=>playing?pause():play()}>{playing?'Pause':'Resume'}</button>
         <button onClick={replay}>Replay</button>
         <button aria-pressed={muted} onClick={()=>setMuted(!muted)}>{muted?'Unmute':'Mute'}</button>
         <label className="volume"><span className="sr-only">Volume</span><input type="range" min="0" max="1" step=".01" value={volume} onChange={e=>setVolume(Number(e.target.value))} /></label>

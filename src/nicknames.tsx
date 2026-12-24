@@ -5,7 +5,7 @@ import { rat } from './cussing-art'
 import { drawIcon } from './wrapped-icons'
 
 const clusters=[
-  ['Crim','Crom','Cream','Cream Chan','Aathithya','Aathaithya','Aathathya','Vasanth'],
+  ['Crimm','Crom','Cream','Cream Chan','Aathithya','Aathaithya','Aathathya','Vasanth'],
   ['Best bro','My dear best bro','Brotha','Brow','Twin','Birthday boy','Birthday boi','Kuchupuchu'],
   ['Princess','Mr Steel','Tuff man','Weirdo screenager'],
   ['Oldie','Oldie bro','Old man','Grandpa','Old rat','Oldie rat'],
@@ -25,13 +25,13 @@ const species=[
 ]
 const milestones=[
   {platform:'Roblox', date:'September 4, 2026', at:cue.chat-.5, messages:[
-    {sender:'Siman',at:.4,typing:1.55,text:'oldie my best bro come onlineeeeeeee'},
+    {sender:'Co',at:.4,typing:1.55,text:'oldie my best bro come onlineeeeeeee'},
     {sender:'Crimm',at:2.4,typing:1.5,text:'woah\nshut up bro\nur soo fake'},
-    {sender:'Siman',at:4.4,typing:1.0,text:'I AM SORRY BEST BRO'},
+    {sender:'Co',at:4.4,typing:1.0,text:'I AM SORRY BEST BRO'},
   ]},
   {platform:'Instagram', date:'September 11, 2026', at:61.8, messages:[
-    {sender:'Siman',at:.4,typing:1.5,text:'I will come online alr but i will be eating so like'},
-    {sender:'Siman',at:2.2,typing:1.15,text:'Cover it up for me best bro'},
+    {sender:'Co',at:.4,typing:1.5,text:'I will come online alr but i will be eating so like'},
+    {sender:'Co',at:2.2,typing:1.15,text:'Cover it up for me best bro'},
   ]},
 ] as const
 const pulseTimes=milestones.map(({at,messages})=>{
@@ -175,6 +175,21 @@ export function nicknameArt(p:Pixels,t:number,m:number){
     const anchor=ease((t-cue.bro)/.6)
     const pulse=pulseTimes.reduce((strength,at)=>Math.max(strength,1-ease(Math.abs(t-at-.16)/.7)),0)
     const breathe=Math.sin((t-cue.bro)*2.4)*.2*m
+    // Each completed exchange lights its own branch of the constellation.
+    for(const [index,at] of pulseTimes.entries()){
+      const side=index===0?-1:1
+      const age=t-at
+      if(age<0)continue
+      const points:Point[]=[center,[240+side*14,93],[240+side*30,97],[240+side*42,77]]
+      p.alpha(ease(age/.45),()=>{
+        for(let i=1;i<points.length;i++){
+          const progress=m?ease((age-(i-1)*.25)/.35):1
+          if(progress>0)connect(p,points[i-1],points[i],progress,4)
+        }
+        const shine=ease((age-.65)/.4)
+        light(p,points[3][0],points[3][1],1+shine*(1+.2*Math.sin(t*3+index)*m))
+      })
+    }
     p.alpha(ease((t-cue.return)/.4),()=>light(p,240,108,2+anchor*(1+breathe)+pulse*(m?.65:.35)))
   }
 }

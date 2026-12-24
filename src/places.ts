@@ -112,7 +112,7 @@ function room(p:Pixels,side:number,s:number,m:number) {
   p.oval(x+31,77,7,7,7);p.oval(x+34,75,6,6,2)
   for(let i=0;i<12;i++)p.box(x+seed(i)*39,66+seed(i+5)*28,1,1,5)
   p.poly([[x,108],[x+10,96],[x+25,106],[x+36,88],[x+43,97],[x+43,121],[x,121]],4)
-  if(!side) for(let i=0;i<4;i++) p.box(x+i*11,97+seed(i)*13,10,25,3)
+  if(side) for(let i=0;i<4;i++) p.box(x+i*11,97+seed(i)*13,10,25,3)
   p.box(x+21,64,2,57,1);p.box(x,90,43,2,1);p.box(x-6,123,55,3,5)
   p.box(x-10,55,61,2,5)
   const drift=Math.sin(s*m*2)*3
@@ -133,6 +133,10 @@ function room(p:Pixels,side:number,s:number,m:number) {
   for(let i=0;i<8;i++)p.box(168+Math.sin(s*m*3+i*.62)*2,161-i*2,2,2,i<4?5:4)
   const screen=122, top=141-12*ease(s/1.3)
   const lit=ease((s-1.15)/.7)
+  p.alpha(lit*(.18+.035*Math.sin(s*4+side)*m),()=>{
+    p.oval(screen,top+17,57,44,5)
+    p.oval(screen,top+17,45,34,6)
+  })
   p.alpha(lit*.72,()=>{
     p.poly([[94,top+4],[150,top+4],[185,185],[61,185]],5)
     p.box(72,184,99,2,6)
@@ -151,6 +155,12 @@ function room(p:Pixels,side:number,s:number,m:number) {
   p.box(78,181,90,2,2)
   for(let i=0;i<13;i++)p.box(92+i*4,176,2,1,3)
   p.box(screen-7,179,15,1,4)
+  p.alpha(lit*.38,()=>{
+    for(let i=0;i<6;i++){
+      const w=40+i*5
+      p.box(screen-w,199+i*4,2*w,1,4)
+    }
+  })
 }
 
 const skyGlyphs: Record<string,readonly number[]> = {
@@ -187,8 +197,8 @@ export function split(p:Pixels,s:number,m:number,inside:boolean) {
     } else {
       const zoom=1+1.74*ease((s-2.2)/2.8)*m
       p.frame(()=>{
-        town(p,side,s*m)
-        skyTitle(p,side===0?'INDIA':'NEPAL',s)
+        town(p,1-side,s*m)
+        skyTitle(p,side===0?'NEPAL':'INDIA',s)
       },x+122*(1-zoom),181*(1-zoom),zoom)
     }
     p.ctx.restore()
@@ -233,16 +243,45 @@ export function loadPortal(p:Pixels,t:number,m:number) {
 
 export function arena(p:Pixels,s:number,m:number) {
   p.box(0,0,480,270,2)
+  for(let i=0;i<90;i++){
+    const x=seed(i+68)*480
+    if(Math.abs(x-240)>82)p.box(x,seed(i)*98,1,1,3+i%3)
+  }
   p.poly([[0,222],[0,87],[44,72],[82,93],[115,75],[143,101],[183,85],[233,105],[268,75],[319,93],[361,69],[417,90],[480,72],[480,225]],3)
-  for(let j=0;j<3;j++){
-    const shift=14*Math.sin(s*m*.5+j)
-    for(let i=0;i<11;i++){
-      const x=i*49+j*7+shift-16,y=112+j*12+seed(i+j*21)*12
-      p.box(x,y,8+j*2,37-j*5,2)
-      p.box(x+2,y-4,3,4,4)
-    }
+  const charge=ease((s-2)/2.65)
+  for(const side of [-1,1]){
+    p.frame(()=>{
+      // Receding spectator galleries and hanging pennants flank the gate.
+      for(let row=0;row<3;row++){
+        const y=113+row*29
+        p.box(86,y,154,30,2)
+        p.box(86,y,154,2,5)
+        for(let i=0;i<6;i++){
+          const x=96+i*26
+          p.oval(x,y+15,8,9,1)
+          p.box(x-8,y+15,17,13,1)
+          p.box(x+10,y+4,3,24,4)
+          p.box(x+8,y+4,7,3,4)
+          p.box(x-2,y+13,5,2,4)
+          p.alpha(.4+.3*Math.sin(s*3*m+i+row),()=>p.box(x,y+11,1,3,8))
+        }
+      }
+      for(const x of [122,208]){
+        p.box(x,81,2,33,5)
+        const tip=99+Math.sin(s*m*3+x)*3
+        p.poly([[x+2,83],[x+25,tip-10],[x+19,tip-6],[x+25,tip],[x+2,97]],2)
+        p.line([x+3,85],[x+21,tip-9],6)
+      }
+    },240,0,side,1)
   }
   p.box(0,195,480,75,2)
+  for(let i=-6;i<=6;i++){
+    p.line([240+i*19,195],[240+i*65,270],1)
+  }
+  for(const y of [202,217,241]){
+    p.box(0,y,480,1,1)
+    p.box(0,y+1,480,1,3)
+  }
   p.poly([[0,231],[97,228],[160,207],[320,207],[383,228],[480,231],[480,270],[0,270]],3)
   for(let i=0;i<52;i++){
     const x=seed(i+4)*480,y=217+seed(i+91)*53
@@ -253,7 +292,21 @@ export function arena(p:Pixels,s:number,m:number) {
   p.poly([[164,209],[164,123],[176,106],[197,92],[224,79],[256,79],[283,92],[304,107],[316,123],[316,209]],3)
   p.oval(240,157,55,63,6);p.oval(240,157,49,57,2)
   p.oval(240,157,43,51,4);p.oval(240,157,38,46,1)
-  const charge=ease((s-2)/2.65)
+  for(const side of [-1,1]){
+    const x=240+side*74
+    p.box(x-10,119,21,92,2)
+    p.box(x-7,121,15,88,4)
+    p.box(x-5,124,2,82,5)
+    for(const y of [117,126,199,207])p.box(x-12,y,25,4,5)
+    p.poly([[x,134],[x+6,146],[x,158],[x-6,146]],2)
+    p.alpha(.3+.7*charge,()=>p.poly([[x,139],[x+3,146],[x,153],[x-3,146]],8))
+  }
+  for(let i=0;i<16;i++){
+    const a=i*Math.PI/8
+    p.line([240+49*Math.cos(a),157+57*Math.sin(a)],[240+55*Math.cos(a),157+63*Math.sin(a)],2,2)
+  }
+  p.poly([[229,72],[240,61],[251,72],[240,84]],2)
+  p.poly([[234,72],[240,65],[246,72],[240,79]],7)
   p.alpha(charge,()=>{
     for(let i=0;i<48;i++){
       const angle=i*2.4+s*.55*m
@@ -283,6 +336,10 @@ export function arena(p:Pixels,s:number,m:number) {
       star(p,x,y,i===0?1.3:1,Math.max(.16,1-i*.19)*ease(s/.55))
     }
   }
-  p.box(150,211,181,3,5);p.box(139,215,203,3,4)
+  for(let i=0;i<3;i++){
+    const x=150-i*10
+    p.box(x,211+i*4,480-2*x,4,2)
+    p.box(x,211+i*4,480-2*x,1,6-i)
+  }
 }
 const clampPhase=(n:number)=>Math.max(0,Math.min(1,n))

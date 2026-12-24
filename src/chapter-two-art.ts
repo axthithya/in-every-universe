@@ -159,7 +159,7 @@ function field(p:Pixels,t:number,m:number,colorWeight=1) {
     p.oval(316,75,149,54,3);p.oval(316,75,75,37,4);p.oval(316,77,24,24,6)
   })
   for(let i=0;i<6;i++){
-    const x=i*99-54+(i<3?-1:1)*daylight*57*m
+    const x=i*99-54+((i<3?-1:1)*daylight*57+Math.sin(t*.19+i)*9)*m
     const y=34+seed(i+70)*47
     p.poly([[x,y],[x+21,y-7],[x+48,y-13],[x+82,y-9],[x+118,y],[x+87,y+5],[x+19,y+6]],i%2?1:3)
   }
@@ -172,12 +172,13 @@ function field(p:Pixels,t:number,m:number,colorWeight=1) {
     const y=137+row*37+seed(i+90)*23-glide*(9-row*5)
     const stem=8+row*9+seed(i+63)*21
     if(row>0&&Math.abs(x-327)<33)continue
-    const wind=Math.sin(t*.9+i*.7)*daylight*m*(2+row)
+    const gust=Math.sin(t*1.85-x*.035+row*.8)
+    const wind=(gust*(.55+daylight)+Math.sin(t*.9+i*.7)*.35)*m*(2+row)
     wilt(p,x,y,stem,wind,row===0?3:4)
   }
   for(let i=0;i<49;i++){
     const x=seed(i+293)*480,y=171+seed(i+13)*90
-    p.line([x,y],[x+Math.sin(t+i)*daylight*m*5,y-3-i%7],i%3===0?3:2)
+    p.line([x,y],[x+Math.sin(t*1.85-x*.035+1.6)*(.35+daylight)*m*5,y-3-i%7],i%3===0?3:2)
   }
   sunflower(p,327,199,scale,sway,alive*colorWeight*lightLeft,false,t)
 }
@@ -263,7 +264,7 @@ function scrolling(p:Pixels,ctx:CanvasRenderingContext2D,t:number,m:number,[x,y,
   ctx.fillStyle='#d2d2d2'
   ctx.fillText('Instagram',14,27)
   ctx.font='10px system-ui'
-  ctx.fillText('SIMAN',14,58)
+  ctx.fillText('CO',14,58)
   ctx.textAlign='right'
   ctx.fillText('CRIMM',178,58)
   ctx.textAlign='left'
